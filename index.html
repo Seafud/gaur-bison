@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GAUR / BISON SN Report Generator V1</title>
+<title>GAUR / BISON SN Report Generator V2</title>
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#202124;background:#f4f6f8;--ui-scale:1}
 *{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:900px;margin:auto}
@@ -86,6 +86,8 @@ button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:650
 .ocrStatus{display:none;margin-top:8px;padding:9px 11px;border-radius:8px;background:#eef5ff;color:#23466e;font-size:13px;line-height:1.45;word-break:break-word} :root.dark .ocrStatus{background:#172b43;color:#c7ddff}
 .srFileInput{position:fixed!important;left:-9999px!important;top:0!important;width:1px!important;height:1px!important;opacity:0.01!important;pointer-events:none!important}
 .fileLabelBtn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;text-align:center;box-sizing:border-box}
+.ftCategorySelect{margin-bottom:7px}
+.errorSelect.ftReady{animation:moveFlash .55s ease-out}
 #ocrToast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100002;display:none;max-width:min(92vw,520px);padding:10px 14px;border-radius:10px;background:#1e3a5f;color:#fff;font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:center}
 .snInputRow .sn{min-width:0;flex:1}
 .scanQrBtn{flex:0 0 auto;border:0;border-radius:9px;padding:0 14px;background:#2563a6;color:#fff;font-weight:650;font-size:14px;white-space:nowrap}
@@ -403,79 +405,91 @@ select:focus{outline:2px solid #3985df;outline-offset:1px}
 </div>
 </div>
 <div><label>Station</label><select class="station"><option value="R_JTAG">R_JTAG</option><option value="R_FT">R_FT</option><option value="__custom">自訂輸入</option></select><input class="stationCustom customField" placeholder="輸入 Station" style="display:none;margin-top:6px"></div>
-<div class="full"><label>Error Code</label><div class="small">R_JTAG 顯示 JTAG / CVF 測試項目；R_FT 顯示 FT 測試項目。</div>
+<div class="full"><label>Error Code</label><div class="small">R_JTAG 顯示 item 編號（選取後下方顯示完整內容）；R_FT 先選大類，再選細項。</div>
+<select class="ftCategorySelect" style="display:none">
+<option value="">① 請先選擇 R_FT 大類</option>
+<option value="Power On / Initial">Power On / Initial (35)</option>
+<option value="PSU / Monitoring / Fans">PSU / Monitoring / Fans (18)</option>
+<option value="OSFP">OSFP (9)</option>
+<option value="IB Linkup / FOM">IB Linkup / FOM (6)</option>
+<option value="Stress">Stress (19)</option>
+<option value="LED Test">LED Test (37)</option>
+<option value="ASIC / BIST / Clock / CPLD / GPIO">ASIC / BIST / Clock / CPLD / GPIO (22)</option>
+<option value="Other FT">Other FT (13)</option>
+<option value="__custom">自訂輸入</option>
+</select>
 <select class="errorSelect">
 <option value="">請選擇 Error Code</option>
 <option value="__custom">自訂輸入</option>
 <optgroup label="R_JTAG / CVF">
-<option value="7 : Gaur_CPLD_TAP2_infrastructure_inf.cvf Completed 1 0 1">7 : Gaur_CPLD_TAP2_infrastructure_inf.cvf</option>
-<option value="8 : Run_Authenticator.etf Failed 1 0 1">8 : Run_Authenticator.etf</option>
-<option value="9 : Run_Authenticator.etf Failed 1 0 1">9 : Run_Authenticator.etf</option>
-<option value="11 : Gaur_CPLD_TAP2_infrastructure_inf.cvf Failed 1 0 1">11 : Gaur_CPLD_TAP2_infrastructure_inf.cvf</option>
-<option value="14 : Gaur_CPLDs_Erase_All.stp Failed 1 0 1">14 : Gaur_CPLDs_Erase_All.stp</option>
-<option value="16 : SW_U438_PCAL6524_A3_Configure_All_Ports_Inputs_scr.cvf Failed 1 0 1">16 : SW_U438_PCAL6524_A3_Configure_All_Ports_Inputs_scr.cvf</option>
-<option value="22 : Bison_ASIC1_MP2891_Program_0x62_Verify_ID.etf Failed 1 0 1">22 : Bison_ASIC1_MP2891_Program_0x62_Verify_ID.etf</option>
-<option value="22 : Gaur_ASIC1_MP2891_Program_0x62_Verify_ID.etf Failed 1 0 1">22 : Gaur_ASIC1_MP2891_Program_0x62_Verify_ID.etf</option>
-<option value="23 : Gaur_ASIC1_MP2891_Program_0x63_Verify_ID.etf Failed 1 0 1">23 : Gaur_ASIC1_MP2891_Program_0x63_Verify_ID.etf</option>
-<option value="32 : Gaur_ASIC1_MP2891_Program_0x6E_Verify_ID.etf Failed 1 0 1">32 : Gaur_ASIC1_MP2891_Program_0x6E_Verify_ID.etf</option>
-<option value="52 : Gaur_ASIC1_MP2891_Program_0x6C_Rev0200.etf Failed 1 0 1">52 : Gaur_ASIC1_MP2891_Program_0x6C_Rev0200.etf</option>
-<option value="77 : CMEX_U51_BIOS_Flash_program.etf Failed 1 0 1">77 : CMEX_U51_BIOS_Flash_program.etf</option>
-<option value="80 : CMEX_U52_BIOS_Flash_program.etf Failed 1 0 1">80 : CMEX_U52_BIOS_Flash_program.etf</option>
-<option value="81 : CMEX_U51_BIOS_Flash_program_8MHz.etf Failed 1 0 1">81 : CMEX_U51_BIOS_Flash_program_8MHz.etf</option>
-<option value="107 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">107 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf</option>
-<option value="118 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">118 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf</option>
-<option value="120 : AMD_mid_U57_Program.fpi Failed 1 0 1">120 : AMD_mid_U57_Program.fpi</option>
-<option value="120 : Bison_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">120 : Bison_AMD_mid_TAP3_Infrastructure_inf.cvf</option>
-<option value="126 : Pwr_Good_5V_CLK_Sense-all_ct.cvf Failed 1 0 1">126 : Pwr_Good_5V_CLK_Sense-all_ct.cvf</option>
-<option value="134 : Pwr_Good_3.3V_OSC_Sense-all_ct.cvf Failed 1 0 1">134 : Pwr_Good_3.3V_OSC_Sense-all_ct.cvf</option>
-<option value="137 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf Failed 1 0 1">137 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf</option>
-<option value="143 : Pwr_Good_HVDD_T_Sense-all_ct.cvf Failed 1 0 1">143 : Pwr_Good_HVDD_T_Sense-all_ct.cvf</option>
-<option value="146 : Pwr_Good_DVDD_M_T_Sense-all_ct.cvf Failed 1 0 1">146 : Pwr_Good_DVDD_M_T_Sense-all_ct.cvf</option>
-<option value="150 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf Failed 1 0 1">150 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf</option>
-<option value="179 : Gaur_ALBATROSS_TAP1_infrasructure_inf.cvf Failed 1 0 1">179 : Gaur_ALBATROSS_TAP1_infrasructure_inf.cvf</option>
-<option value="181 : Gaur_TAP1_TAP2_TAP3_infrastructure_inf.cvf Failed 1 0 1">181 : Gaur_TAP1_TAP2_TAP3_infrastructure_inf.cvf</option>
-<option value="182 : Gaur_TAP1_TAP2_TAP3_interconnect_ic.cvf Failed 1 0 1">182 : Gaur_TAP1_TAP2_TAP3_interconnect_ic.cvf</option>
-<option value="183 : Gaur_TAP1_TAP2_TAP3_BusWire_bus.cvf Failed 1 0 1">183 : Gaur_TAP1_TAP2_TAP3_BusWire_bus.cvf</option>
-<option value="184 : Gaur_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">184 : Gaur_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf</option>
-<option value="185 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">185 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="186 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">186 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="187 : PPB_Boards_9_12_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">187 : PPB_Boards_9_12_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="188 : PPB_Boards_13_16_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">188 : PPB_Boards_13_16_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="189 : PPB_Boards_17_20_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">189 : PPB_Boards_17_20_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="190 : PPB_Boards_21_24_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">190 : PPB_Boards_21_24_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="191 : PPB_Boards_25_28_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">191 : PPB_Boards_25_28_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="192 : PPB_Boards_29_32_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">192 : PPB_Boards_29_32_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="194 : AMD_U23_SN74LVC2G66_ct.cvf Failed 1 0 1">194 : AMD_U23_SN74LVC2G66_ct.cvf</option>
-<option value="198 : AMD_CMEX_J2_SODIMM_EEPROM_Test_ct.cvf Failed 1 0 1">198 : AMD_CMEX_J2_SODIMM_EEPROM_Test_ct.cvf</option>
-<option value="199 : SW_U27_M24C32_A1_FRU_Via_U151_U152_Bit_6_VPD_R_W_scr.cvf Failed 1 0 1">199 : SW_U27_M24C32_A1_FRU_Via_U151_U152_Bit_6_VPD_R_W_scr.cvf</option>
-<option value="200 : SW_U427_LSF0101_ct.cvf Failed 1 0 1">200 : SW_U427_LSF0101_ct.cvf</option>
-<option value="205 : SW_U328_LSF0108_Via_U472_U473_ct.cvf Failed 1 0 1">205 : SW_U328_LSF0108_Via_U472_U473_ct.cvf</option>
-<option value="208 : SW_U434_74LVC2G66_Via_U151_U152_Bit_3_ct.cvf Failed 1 0 1">208 : SW_U434_74LVC2G66_Via_U151_U152_Bit_3_ct.cvf</option>
-<option value="210 : SW_U330_MX25L25645G_Flash-ID_ct.cvf Failed 1 0 1">210 : SW_U330_MX25L25645G_Flash-ID_ct.cvf</option>
-<option value="213 : SW_U206_LPM_PRST_P57_P60_ct.cvf Failed 1 0 1">213 : SW_U206_LPM_PRST_P57_P60_ct.cvf</option>
-<option value="219 : SW_U200_LPM_PRST_P45_P48_ct.cvf Failed 1 0 1">219 : SW_U200_LPM_PRST_P45_P48_ct.cvf</option>
-<option value="225 : SW_U194_LPM_PRST_P33_P36_ct.cvf Failed 1 0 1">225 : SW_U194_LPM_PRST_P33_P36_ct.cvf</option>
-<option value="230 : SW_U189_RST_INT_P25_P28_ct.cvf Failed 1 0 1">230 : SW_U189_RST_INT_P25_P28_ct.cvf</option>
-<option value="231 : SW_U188_LPM_PRST_P21_P24_ct.cvf Failed 1 0 1">231 : SW_U188_LPM_PRST_P21_P24_ct.cvf</option>
-<option value="233 : SW_U186_LPM_PRST_P13_P16_ct.cvf Failed 1 0 1">233 : SW_U186_LPM_PRST_P13_P16_ct.cvf</option>
-<option value="242 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">242 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf</option>
-<option value="243 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">243 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf</option>
-<option value="243 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">243 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="244 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">244 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
-<option value="253 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">253 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3</option>
-<option value="254 : TIME1_U8_SiTime_Prog.fpi Failed 1 0 1">254 : TIME1_U8_SiTime_Prog.fpi</option>
-<option value="258 : SW_U427_LSF0101_ct.cvf Failed 1 0 1">258 : SW_U427_LSF0101_ct.cvf</option>
-<option value="258 : TIME1_SiTime_SYNC_BRD1_Sense_ct.cvf Failed 1 0 1">258 : TIME1_SiTime_SYNC_BRD1_Sense_ct.cvf</option>
-<option value="260 : TIME2_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">260 : TIME2_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3</option>
-<option value="262 : SW_U327_LSF0108_Via_U472_U473_ct.cvf Failed 1 0 1">262 : SW_U327_LSF0108_Via_U472_U473_ct.cvf</option>
-<option value="265 : TIME2_SiTime_SYNC_BRD2_Sense_ct.cvf Failed 1 0 1">265 : TIME2_SiTime_SYNC_BRD2_Sense_ct.cvf</option>
-<option value="295 : SW_Main_U55_ISP000851_Rev0800_OPN_Program.stp Failed 1 0 1">295 : SW_Main_U55_ISP000851_Rev0800_OPN_Program.stp</option>
-<option value="296 : SW_Ports1_U58_ISP000625_Rev0500_OPN_Program.stp Failed 1 0 1">296 : SW_Ports1_U58_ISP000625_Rev0500_OPN_Program.stp</option>
-<option value="297 : SW_Ports2_U57_ISP000594_Rev0400_OPN_Program.stp Failed 1 0 1">297 : SW_Ports2_U57_ISP000594_Rev0400_OPN_Program.stp</option>
-<option value="298 : AMD_U22_ISP000579_Rev0300_OPN_Program.stp Failed 1 0 1">298 : AMD_U22_ISP000579_Rev0300_OPN_Program.stp</option>
-<option value="312 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">312 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3</option>
+<option value="7 : Gaur_CPLD_TAP2_infrastructure_inf.cvf Completed 1 0 1">item 7</option>
+<option value="8 : Run_Authenticator.etf Failed 1 0 1">item 8</option>
+<option value="9 : Run_Authenticator.etf Failed 1 0 1">item 9</option>
+<option value="11 : Gaur_CPLD_TAP2_infrastructure_inf.cvf Failed 1 0 1">item 11</option>
+<option value="14 : Gaur_CPLDs_Erase_All.stp Failed 1 0 1">item 14</option>
+<option value="16 : SW_U438_PCAL6524_A3_Configure_All_Ports_Inputs_scr.cvf Failed 1 0 1">item 16</option>
+<option value="22 : Bison_ASIC1_MP2891_Program_0x62_Verify_ID.etf Failed 1 0 1">item 22 (Bison)</option>
+<option value="22 : Gaur_ASIC1_MP2891_Program_0x62_Verify_ID.etf Failed 1 0 1">item 22 (Gaur)</option>
+<option value="23 : Gaur_ASIC1_MP2891_Program_0x63_Verify_ID.etf Failed 1 0 1">item 23</option>
+<option value="32 : Gaur_ASIC1_MP2891_Program_0x6E_Verify_ID.etf Failed 1 0 1">item 32</option>
+<option value="52 : Gaur_ASIC1_MP2891_Program_0x6C_Rev0200.etf Failed 1 0 1">item 52</option>
+<option value="77 : CMEX_U51_BIOS_Flash_program.etf Failed 1 0 1">item 77</option>
+<option value="80 : CMEX_U52_BIOS_Flash_program.etf Failed 1 0 1">item 80</option>
+<option value="81 : CMEX_U51_BIOS_Flash_program_8MHz.etf Failed 1 0 1">item 81</option>
+<option value="107 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">item 107</option>
+<option value="118 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">item 118</option>
+<option value="120 : AMD_mid_U57_Program.fpi Failed 1 0 1">item 120 (AMD)</option>
+<option value="120 : Bison_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">item 120 (Bison)</option>
+<option value="126 : Pwr_Good_5V_CLK_Sense-all_ct.cvf Failed 1 0 1">item 126</option>
+<option value="134 : Pwr_Good_3.3V_OSC_Sense-all_ct.cvf Failed 1 0 1">item 134</option>
+<option value="137 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf Failed 1 0 1">item 137</option>
+<option value="143 : Pwr_Good_HVDD_T_Sense-all_ct.cvf Failed 1 0 1">item 143</option>
+<option value="146 : Pwr_Good_DVDD_M_T_Sense-all_ct.cvf Failed 1 0 1">item 146</option>
+<option value="150 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf Failed 1 0 1">item 150</option>
+<option value="179 : Gaur_ALBATROSS_TAP1_infrasructure_inf.cvf Failed 1 0 1">item 179</option>
+<option value="181 : Gaur_TAP1_TAP2_TAP3_infrastructure_inf.cvf Failed 1 0 1">item 181</option>
+<option value="182 : Gaur_TAP1_TAP2_TAP3_interconnect_ic.cvf Failed 1 0 1">item 182</option>
+<option value="183 : Gaur_TAP1_TAP2_TAP3_BusWire_bus.cvf Failed 1 0 1">item 183</option>
+<option value="184 : Gaur_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">item 184</option>
+<option value="185 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 185</option>
+<option value="186 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 186</option>
+<option value="187 : PPB_Boards_9_12_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 187</option>
+<option value="188 : PPB_Boards_13_16_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 188</option>
+<option value="189 : PPB_Boards_17_20_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 189</option>
+<option value="190 : PPB_Boards_21_24_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 190</option>
+<option value="191 : PPB_Boards_25_28_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 191</option>
+<option value="192 : PPB_Boards_29_32_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 192</option>
+<option value="194 : AMD_U23_SN74LVC2G66_ct.cvf Failed 1 0 1">item 194</option>
+<option value="198 : AMD_CMEX_J2_SODIMM_EEPROM_Test_ct.cvf Failed 1 0 1">item 198</option>
+<option value="199 : SW_U27_M24C32_A1_FRU_Via_U151_U152_Bit_6_VPD_R_W_scr.cvf Failed 1 0 1">item 199</option>
+<option value="200 : SW_U427_LSF0101_ct.cvf Failed 1 0 1">item 200</option>
+<option value="205 : SW_U328_LSF0108_Via_U472_U473_ct.cvf Failed 1 0 1">item 205</option>
+<option value="208 : SW_U434_74LVC2G66_Via_U151_U152_Bit_3_ct.cvf Failed 1 0 1">item 208</option>
+<option value="210 : SW_U330_MX25L25645G_Flash-ID_ct.cvf Failed 1 0 1">item 210</option>
+<option value="213 : SW_U206_LPM_PRST_P57_P60_ct.cvf Failed 1 0 1">item 213</option>
+<option value="219 : SW_U200_LPM_PRST_P45_P48_ct.cvf Failed 1 0 1">item 219</option>
+<option value="225 : SW_U194_LPM_PRST_P33_P36_ct.cvf Failed 1 0 1">item 225</option>
+<option value="230 : SW_U189_RST_INT_P25_P28_ct.cvf Failed 1 0 1">item 230</option>
+<option value="231 : SW_U188_LPM_PRST_P21_P24_ct.cvf Failed 1 0 1">item 231</option>
+<option value="233 : SW_U186_LPM_PRST_P13_P16_ct.cvf Failed 1 0 1">item 233</option>
+<option value="242 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">item 242</option>
+<option value="243 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">item 243 (Bison)</option>
+<option value="243 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 243 (PPB)</option>
+<option value="244 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">item 244</option>
+<option value="253 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">item 253</option>
+<option value="254 : TIME1_U8_SiTime_Prog.fpi Failed 1 0 1">item 254</option>
+<option value="258 : SW_U427_LSF0101_ct.cvf Failed 1 0 1">item 258 (SW)</option>
+<option value="258 : TIME1_SiTime_SYNC_BRD1_Sense_ct.cvf Failed 1 0 1">item 258 (TIME1)</option>
+<option value="260 : TIME2_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">item 260</option>
+<option value="262 : SW_U327_LSF0108_Via_U472_U473_ct.cvf Failed 1 0 1">item 262</option>
+<option value="265 : TIME2_SiTime_SYNC_BRD2_Sense_ct.cvf Failed 1 0 1">item 265</option>
+<option value="295 : SW_Main_U55_ISP000851_Rev0800_OPN_Program.stp Failed 1 0 1">item 295</option>
+<option value="296 : SW_Ports1_U58_ISP000625_Rev0500_OPN_Program.stp Failed 1 0 1">item 296</option>
+<option value="297 : SW_Ports2_U57_ISP000594_Rev0400_OPN_Program.stp Failed 1 0 1">item 297</option>
+<option value="298 : AMD_U22_ISP000579_Rev0300_OPN_Program.stp Failed 1 0 1">item 298</option>
+<option value="312 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">item 312</option>
 </optgroup>
-<optgroup label="Power On / Setup / Teardown">
+<optgroup label="Power On / Initial">
 <option value="initial_setup_jig_control-jig_power_on-ERROR-AttributeError;">initial_setup_jig_control-jig_power_on-ERROR-AttributeError;</option>
 <option value="initial_setup_jig_control-setup-ERROR-RuntimeError;">initial_setup_jig_control-setup-ERROR-RuntimeError;</option>
 <option value="initial_setup-initialize_dhcp_conf-ERROR-ShellException;">initial_setup-initialize_dhcp_conf-ERROR-ShellException;</option>
@@ -543,13 +557,15 @@ select:focus{outline:2px solid #3985df;outline-offset:1px}
 <option value="osfp-reset-ERROR-KeyError;">osfp-reset-ERROR-KeyError;</option>
 <option value="osfp-reset-FAIL-MEASUREMENT;">osfp-reset-FAIL-MEASUREMENT;</option>
 </optgroup>
-<optgroup label="IB Linkup / Stress / FOM">
+<optgroup label="IB Linkup / FOM">
 <option value="ib_linkup-ib_linkup-ERROR-Exception;">ib_linkup-ib_linkup-ERROR-Exception;</option>
 <option value="ib_linkup-ib_linkup-ERROR-ValueError;">ib_linkup-ib_linkup-ERROR-ValueError;</option>
 <option value="ib_linkup-ib_linkup-FAIL-MEASUREMENT;">ib_linkup-ib_linkup-FAIL-MEASUREMENT;</option>
 <option value="ib_linkup-linkup_setup-ERROR-ShellException;">ib_linkup-linkup_setup-ERROR-ShellException;</option>
 <option value="fom_test-alb_asic_osfp-ERROR-OSError;">fom_test-alb_asic_osfp-ERROR-OSError;</option>
 <option value="fom_test-alb_asic_osfp-ERROR-TIMEOUT;">fom_test-alb_asic_osfp-ERROR-TIMEOUT;</option>
+</optgroup>
+<optgroup label="Stress">
 <option value="stress-bit_flip_check_1-FAIL-MEASUREMENT;">stress-bit_flip_check_1-FAIL-MEASUREMENT;</option>
 <option value="stress-collect_amber_1-FAIL-RepeatError;">stress-collect_amber_1-FAIL-RepeatError;</option>
 <option value="stress-collect_amber_2-FAIL-RepeatError;">stress-collect_amber_2-FAIL-RepeatError;</option>
@@ -948,39 +964,97 @@ function renumberSteps(card){
  var rows=card.querySelectorAll('.stepRow');
  for(var i=0;i<rows.length;i++){rows[i].querySelector('.stepNo').textContent=(i+1)+'.';var up=rows[i].querySelector('.moveStep[title="上移一步"]'),down=rows[i].querySelector('.moveStep[title="下移一步"]');if(up)up.disabled=i===0;if(down)down.disabled=i===rows.length-1;}
 }
+function populateFtSubOptions(card, autoOpen){
+ var ftCat=card.querySelector('.ftCategorySelect');
+ var errorSelect=card.querySelector('.errorSelect');
+ var cat=ftCat?ftCat.value:'';
+ if(!errorSelect._allErrorGroups){
+  errorSelect._allErrorGroups=Array.from(errorSelect.querySelectorAll('optgroup')).map(function(g){return g.cloneNode(true);});
+ }
+ errorSelect.replaceChildren();
+ var ph=document.createElement('option');ph.value='';
+ var cust=document.createElement('option');cust.value='__custom';cust.textContent='自訂輸入';
+ if(cat==='__custom'){
+  ph.textContent='自訂輸入';
+  errorSelect.appendChild(ph);errorSelect.appendChild(cust);
+  errorSelect.value='__custom';
+  errorSelect.style.display='none';
+  errorSelect.disabled=false;
+  errorSelect.dispatchEvent(new Event('change'));
+  if(autoOpen&&!window.__backfilling){
+   var ec=card.querySelector('.errorCustom');if(ec)ec.focus();
+  }
+  return;
+ }
+ errorSelect.style.display='block';
+ if(!cat){
+  ph.textContent='② 請先選上方大類';
+  errorSelect.appendChild(ph);errorSelect.appendChild(cust);
+  errorSelect.value='';errorSelect.disabled=true;
+  errorSelect.dispatchEvent(new Event('change'));
+  return;
+ }
+ ph.textContent='② 請選擇「'+cat+'」細項';
+ errorSelect.appendChild(ph);
+ var grp=errorSelect._allErrorGroups.find(function(g){return g.label===cat;});
+ if(grp){
+  Array.from(grp.children).forEach(function(opt){errorSelect.appendChild(opt.cloneNode(true));});
+ }
+ errorSelect.appendChild(cust);
+ errorSelect.value='';errorSelect.disabled=false;
+ errorSelect.dispatchEvent(new Event('change'));
+ if(autoOpen&&!window.__backfilling){
+  errorSelect.classList.remove('ftReady');void errorSelect.offsetWidth;errorSelect.classList.add('ftReady');
+  try{errorSelect.focus();}catch(e){}
+  try{if(typeof errorSelect.showPicker==='function')errorSelect.showPicker();}catch(e){}
+ }
+}
 function updateErrorOptionsForStation(card){
  var stationSel=card.querySelector('.station');
  var station=stationSel.value;
+ var ftCat=card.querySelector('.ftCategorySelect');
  var errorSelect=card.querySelector('.errorSelect');
  var errorWrap=errorSelect.parentElement;
  if(!errorSelect._allErrorGroups){
   errorSelect._allErrorGroups=Array.from(errorSelect.querySelectorAll('optgroup')).map(function(g){return g.cloneNode(true);});
  }
- var previous=errorSelect.selectedOptions[0];
- var previousGroup=previous && previous.parentElement && previous.parentElement.tagName==='OPTGROUP' ? previous.parentElement.label : '';
- var placeholder=errorSelect.querySelector('option[value=""]');
- var custom=errorSelect.querySelector('option[value="__custom"]');
+ var prevVal=errorSelect.value;
  errorSelect.replaceChildren();
- if(placeholder)errorSelect.appendChild(placeholder.cloneNode(true));
- if(custom)errorSelect.appendChild(custom.cloneNode(true));
- if(station==='R_JTAG' || station==='R_FT'){
+ var ph=document.createElement('option');ph.value='';ph.textContent='請選擇 Error Code';
+ var cust=document.createElement('option');cust.value='__custom';cust.textContent='自訂輸入';
+ errorSelect.appendChild(ph);errorSelect.appendChild(cust);
+ if(station==='R_JTAG'){
+  if(ftCat){ftCat.style.display='none';ftCat.value='';}
+  errorSelect.style.display='block';
   errorSelect._allErrorGroups.forEach(function(group){
-   var label=(group.label||'').toLowerCase();
-   if(station==='R_JTAG' ? label==='r_jtag / cvf' : label!=='r_jtag / cvf') errorSelect.appendChild(group.cloneNode(true));
+   if((group.label||'').toLowerCase()==='r_jtag / cvf') errorSelect.appendChild(group.cloneNode(true));
   });
   errorWrap.style.display='block'; errorSelect.disabled=false;
- }else if(station==='__custom'){
-  errorSelect._allErrorGroups.forEach(function(group){errorSelect.appendChild(group.cloneNode(true));});
-  errorWrap.style.display='block'; errorSelect.disabled=false;
- }else{
-  errorWrap.style.display='none'; errorSelect.disabled=true;
- }
- if((station==='R_JTAG' && previousGroup && previousGroup!=='R_JTAG / CVF') || (station==='R_FT' && previousGroup==='R_JTAG / CVF') || !station){
-  errorSelect.value='';
+  if(prevVal&&Array.from(errorSelect.options).some(function(o){return o.value===prevVal;})){
+   errorSelect.value=prevVal;
+  }else{
+   errorSelect.value='';
+   card.querySelector('.errorCustom').value='';
+   card.querySelector('.errorCustom').style.display='none';
+   card.querySelector('.errorDetail').textContent='';
+   card.querySelector('.errorDetail').style.display='none';
+  }
+ }else if(station==='R_FT'){
+  errorWrap.style.display='block';
+  if(ftCat){ftCat.style.display='block';ftCat.value='';}
   card.querySelector('.errorCustom').value='';
   card.querySelector('.errorCustom').style.display='none';
   card.querySelector('.errorDetail').textContent='';
   card.querySelector('.errorDetail').style.display='none';
+  populateFtSubOptions(card,false);
+ }else if(station==='__custom'){
+  if(ftCat){ftCat.style.display='none';ftCat.value='';}
+  errorSelect.style.display='block';
+  errorSelect._allErrorGroups.forEach(function(group){errorSelect.appendChild(group.cloneNode(true));});
+  errorWrap.style.display='block'; errorSelect.disabled=false;
+ }else{
+  if(ftCat)ftCat.style.display='none';
+  errorWrap.style.display='none'; errorSelect.disabled=true;
  }
 }
 
@@ -1001,6 +1075,8 @@ function addRecord(skipInitialStep){
  function updateModelCustom(){modelCustom.style.display=modelSelect.value==='__custom'?'block':'none';}
  modelSelect.addEventListener('change',updateModelCustom);
  updateModelCustom();
+ var ftCatSelect=card.querySelector('.ftCategorySelect');
+ if(ftCatSelect)ftCatSelect.addEventListener('change',function(){populateFtSubOptions(card,true);});
  var station=card.querySelector('.station'),custom=card.querySelector('.stationCustom');
  var errorSelect=card.querySelector('.errorSelect'),errorCustom=card.querySelector('.errorCustom'),errorAin=card.querySelector('.errorAin'),errorLoadType=card.querySelector('.errorLoadType');
  function updateErrorDetail(){
@@ -1299,11 +1375,27 @@ function parseOutputInner(){
      else {sel.value='__custom';c.querySelector('.stationCustom').style.display='block';c.querySelector('.stationCustom').value=val;}
      sel.dispatchEvent(new Event('change'));
     }else if(key==='ERRORCODE'){
-     var es=c.querySelector('.errorSelect');
-     var match=Array.from(es.options).find(function(o){return o.value===val || o.value.replace(/\s+/g,' ')===val.replace(/\s+/g,' ');});
-     if(match) es.value=match.value;
-     else {es.value='__custom';c.querySelector('.errorCustom').style.display='block';c.querySelector('.errorCustom').value=val;}
-     es.dispatchEvent(new Event('change'));
+     var es=c.querySelector('.errorSelect'),ftCat=c.querySelector('.ftCategorySelect'),curStation=c.querySelector('.station').value;
+     if(curStation==='R_FT'&&ftCat&&es._allErrorGroups){
+      var foundGrp=null,foundVal='';
+      es._allErrorGroups.forEach(function(g){
+       if((g.label||'').toLowerCase()==='r_jtag / cvf'||foundGrp)return;
+       var hit=Array.from(g.children).find(function(o){return o.value===val||o.value.replace(/\s+/g,' ')===val.replace(/\s+/g,' ');});
+       if(hit){foundGrp=g.label;foundVal=hit.value;}
+      });
+      if(foundGrp){
+       ftCat.value=foundGrp;populateFtSubOptions(c,false);
+       es.value=foundVal;es.dispatchEvent(new Event('change'));
+      }else{
+       ftCat.value='__custom';populateFtSubOptions(c,false);
+       c.querySelector('.errorCustom').style.display='block';c.querySelector('.errorCustom').value=val;
+      }
+     }else{
+      var match=Array.from(es.options).find(function(o){return o.value===val || o.value.replace(/\s+/g,' ')===val.replace(/\s+/g,' ');});
+      if(match) es.value=match.value;
+      else {es.value='__custom';c.querySelector('.errorCustom').style.display='block';c.querySelector('.errorCustom').value=val;}
+      es.dispatchEvent(new Event('change'));
+     }
     }else if(key==='NETNAME') c.querySelector('.netNameText').value=val;
     else if(key==='SUBBIN') c.querySelector('.subbinText').value=normalizeSubBin(val);
     else if(key==='RC'){
@@ -1474,7 +1566,6 @@ function updateDraftButton(){var b=document.getElementById('restoreDraft');if(b)
  window.addEventListener('beforeunload',saveDraftNow);
  window.addEventListener('pagehide',saveDraftNow);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveDraftNow();});
- // Detect WeChat built-in browser and show helpful reminder banner
  if(/MicroMessenger/i.test(navigator.userAgent||'')){
   var wb=document.getElementById('wechatBanner');if(wb)wb.style.display='block';
   var wbc=document.getElementById('wechatBannerClose');if(wbc)wbc.onclick=function(){wb.style.display='none';};
@@ -1487,11 +1578,12 @@ addRecord();
 </script>
 <footer style="text-align:center;color:#8a929d;font-size:11px;padding:18px 0 8px">
  <div class="versionInfo">
-  <span>GAUR / BISON SN Report Generator · V1 · Created by Alex Sun</span>
+  <span>GAUR / BISON SN Report Generator · V2 · Created by Alex Sun</span>
   <details class="changelog">
    <summary>改版資訊</summary>
    <div class="changelogPanel">
-     <strong>V1</strong><br>全新 GAUR / BISON 維修報告工具：最上方新增型號選單（GAUR 7 款／BISON 6 款），報告與一日報告輸出自動帶入 <code>(n)GAUR:SA004350</code> 格式並支援完整回填；Station 改為 <code>R_JTAG</code>／<code>R_FT</code> 並內建完整 GAUR / BISON Error Code 與常用 SUB-BIN 清單；新增 Retest JTAG 步驟；強化微信與大陸 Android 手機相容性（原生 <code>&lt;label&gt;</code> 觸發選檔／拍照、<code>visibilitychange</code>／<code>pagehide</code>＋<code>IndexedDB</code> 雙重自動暫存、微信瀏覽器提示）；完整整合 V133 防手機閃退與 LCD 去網格白底化 OCR 引擎。
+     <strong>V2</strong><br>R_FT Error Code 改為雙層聯動選單：第一層先選大類（8 大類＋自訂輸入），選完後自動展開第二層細項選單並支援完整回填；R_JTAG Error Code 顯示精簡為 <code>item + 數字</code>（同編號自動附註短標籤，選取後下方顯示完整 Error Code）。<br>
+     <strong>V1</strong><br>全新 GAUR / BISON 維修報告工具：最上方新增型號選單（GAUR 7 款／BISON 6 款），報告與一日報告輸出自動帶入 <code>(n)GAUR:SA004350</code> 格式並支援完整回填；Station 改為 <code>R_JTAG</code>／<code>R_FT</code> 並內建完整 GAUR / BISON Error Code 與常用 SUB-BIN 清單；強化微信與大陸 Android 手機相容性；整合 V133 防閃退與 LCD 去網格白底化 OCR 引擎。
    </div>
   </details>
  </div>
