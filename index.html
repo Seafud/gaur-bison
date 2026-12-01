@@ -1,0 +1,2683 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAUR / BISON SN Report Generator V1</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#202124;background:#f4f6f8;--ui-scale:1}
+*{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:900px;margin:auto}
+h1{font-size:23px;margin:4px 0 6px}.hint{color:#606770;font-size:14px;margin:0 0 16px}
+.card{background:white;border:1px solid #dfe3e8;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #00000008}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cardhead h2{font-size:17px;margin:0}.grid{display:flex;flex-wrap:wrap;gap:12px}.grid>div{width:calc(50% - 6px)}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 5px;color:#424850}
+input,select,textarea{width:100%;font:inherit;border:1px solid #cbd1d8;border-radius:9px;padding:11px;background:#fff;color:#202124;min-height:44px}
+textarea{min-height:100px;resize:vertical;line-height:1.45}
+.full{grid-column:1/-1}.grid>.full{width:100%}.rcPartFields{display:none;margin-top:8px}.rcPartFields.show{display:block}.rcPartFields input{margin-top:7px}.subbin{display:none}.subbin.show{display:block}
+button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:#1769d2;color:white}.secondary{background:#e9eef5;color:#253348}.danger{background:#fff0f0;color:#b42318}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+#output{min-height:260px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto}
+
+.stepRow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:7px 0}
+.stepNo{font-weight:700;color:#596273;text-align:center;min-width:25px}.moveControls{flex:0 0 34px;width:34px;display:flex;flex-direction:column;gap:3px;align-items:stretch}.moveStep{width:34px;min-width:34px;min-height:27px;padding:2px 3px!important;background:#eef2f7!important;color:#334155!important;border:1px solid #d8dee8!important;border-radius:7px;font-size:14px;line-height:1}.moveStep:disabled{opacity:.3;cursor:not-allowed}.stepRow{border:1px solid transparent;border-radius:11px;padding:4px;transition:background .18s,border-color .18s}.sectionHelp{font-size:12px;color:#64748b;margin:4px 0 10px}.quickTip{background:#f1f6ff;border:1px solid #d7e6ff;border-radius:9px;padding:9px 11px;color:#31547d;font-size:12px;margin:8px 0 12px}.stepRow.justMoved{animation:moveFlash .45s ease-out}@keyframes moveFlash{0%{background:#dbeafe;border-color:#1769d2}100%{background:transparent;border-color:transparent}}
+.stepRow select.stepSelect{flex:1 1 190px;min-width:0;width:auto} @media(max-width:600px){.stepRow select.stepSelect{flex:1 1 100px;min-width:0}.stepRow .resultToggle{min-width:82px;padding:8px 6px;font-size:12px}}
+.stepRow.inlineFields .reTarget,.stepRow.inlineFields .partCustom,.stepRow.inlineFields .partDetail,.stepRow.inlineFields .cableCustom,.stepRow.inlineFields .harnessVariant,.stepRow.inlineFields .ictTarget{flex:1 1 150px!important;min-width:0!important;width:auto!important}
+.stepRow.inlineFields .partCustom,.stepRow.inlineFields .partDetail{min-height:44px}
+@media(max-width:600px){.stepRow.inlineFields{gap:5px}.stepRow.inlineFields .reTarget,.stepRow.inlineFields .partCustom,.stepRow.inlineFields .partDetail,.stepRow.inlineFields .cableCustom,.stepRow.inlineFields .harnessVariant,.stepRow.inlineFields .ictTarget,.stepRow.inlineFields .ictCustom{font-size:13px;padding:9px 7px}}
+/* V94: keep status + result toggle on one stable row on narrow screens. */
+.stepRow.inlineFields{display:grid;grid-template-columns:25px 34px minmax(0,1fr) auto 30px;gap:5px;align-items:center}
+.stepRow.inlineFields>.stepNo{grid-column:1;grid-row:1}
+.stepRow.inlineFields>.moveControls{grid-column:2;grid-row:1;width:34px}
+.stepRow.inlineFields>select.stepSelect{grid-column:3;grid-row:1;min-width:0;width:100%;flex:none;font-size:13px;padding:8px 5px}
+.stepRow.inlineFields>.resultToggle{grid-column:4;grid-row:1;min-width:82px;max-width:100%;padding:8px 6px;font-size:12px}
+.stepRow.inlineFields>button:last-child{grid-column:5;grid-row:1;padding:7px 3px;min-width:0}
+.stepRow.inlineFields>.reTarget,.stepRow.inlineFields>.ictTarget{grid-column:3/5;grid-row:2;min-width:0;width:100%!important;flex:none!important}
+.stepRow.inlineFields>.harnessVariant,.stepRow.inlineFields>.cableCustom,.stepRow.inlineFields>.partCustom,.stepRow.inlineFields>.partDetail{grid-column:3/5;grid-row:3;min-width:0;width:100%!important;flex:none!important}
+.stepRow.inlineFields>.reburnJtagOption{grid-column:3/5;grid-row:4}
+.stepRow.inlineFields>.ictCustom{grid-column:3/5;grid-row:3;min-width:0;width:100%!important;flex:none!important}.stepRow.inlineFields>.furtherDebug{grid-column:3/5;grid-row:4;justify-self:start}
+@media(max-width:600px){.stepRow.inlineFields{grid-template-columns:22px 30px minmax(0,1fr) auto 24px;gap:3px}.stepRow.inlineFields>.moveControls{width:30px}.stepRow.inlineFields>select.stepSelect{font-size:12px;padding:8px 3px}.stepRow.inlineFields>.resultToggle{min-width:80px;padding:8px 5px;font-size:11px}.stepRow.inlineFields>.reTarget,.stepRow.inlineFields>.ictTarget,.stepRow.inlineFields>.harnessVariant,.stepRow.inlineFields>.cableCustom,.stepRow.inlineFields>.partCustom,.stepRow.inlineFields>.partDetail{font-size:13px;padding:9px 7px}}
+.stepRow input{flex:1 1 100%;min-width:0;width:100%;position:relative;z-index:1;pointer-events:auto}.stepRow select.reTarget{flex:1 1 100%;min-width:0;width:100%}.stepRow.resistanceMode{display:grid;grid-template-columns:22px 32px minmax(0,1fr) minmax(0,1fr) 60px 26px;gap:4px;align-items:center}.stepRow.resistanceMode .stepNo{grid-column:1;grid-row:1}.stepRow.resistanceMode .moveControls{grid-column:2;grid-row:1;flex-direction:column;width:32px}.stepRow.resistanceMode .stepSelect{grid-column:3;grid-row:1;min-width:0;width:100%;font-size:12px;padding:8px 3px}.stepRow.resistanceMode .resistanceName{grid-column:4;grid-row:1;min-width:0;width:100%!important;font-size:12px;padding:8px 3px;flex:none!important}.stepRow.resistanceMode .resistanceToggle{grid-column:5;grid-row:1;min-width:0;width:100%;font-size:12px;padding:8px 3px}.stepRow.resistanceMode .resistanceOhms{grid-column:3/6;grid-row:2;width:100%;font-size:13px;padding:8px 7px;min-height:38px}.stepRow.resistanceMode button:last-child{grid-column:6;grid-row:1;padding:7px 2px}.stepRow input.resistanceName{flex:1 1 120px!important;width:auto!important}
+@media(max-width:600px){.stepRow.resistanceMode{grid-template-columns:22px 30px minmax(0,1fr) minmax(0,1fr) 56px 24px;gap:3px}.stepRow.resistanceMode .moveControls{width:30px}.stepRow.resistanceMode .stepSelect,.stepRow.resistanceMode .resistanceName,.stepRow.resistanceMode .resistanceToggle{font-size:11px;padding:8px 2px}.stepRow.resistanceMode .resistanceOhms{grid-column:3/6}}
+.stepRow button{padding:9px;white-space:nowrap;flex:0 0 auto}.resultToggle{white-space:nowrap;flex:0 0 auto;min-width:88px;box-sizing:border-box;background:#dff4e5;color:#176b36;font-size:13px}.resultToggle.fail{background:#ffe3e3;color:#b42318}
+
+/* V98: consistent result-button placement for Replace/Reassemble/Assemble; optional detail for JTAG/DFT. */
+.stepRow.partResultMode{display:grid;grid-template-columns:25px 34px minmax(0,1fr) auto 30px;gap:5px;align-items:center}
+.stepRow.partResultMode>.stepNo{grid-column:1;grid-row:1}
+.stepRow.partResultMode>.moveControls{grid-column:2;grid-row:1;width:34px}
+.stepRow.partResultMode>select.stepSelect{grid-column:3;grid-row:1;min-width:0;width:100%;flex:none;font-size:13px;padding:8px 5px}
+.stepRow.partResultMode>.replaceResult,.stepRow.partResultMode>.reassembleResult,.stepRow.partResultMode>.assembleResult{grid-column:4;grid-row:1;display:block;min-width:86px;padding:8px 6px;font-size:12px}
+.stepRow.partResultMode>button:last-child{grid-column:5;grid-row:1;padding:7px 3px;min-width:0}
+.stepRow.partResultMode>.reTarget{grid-column:3/5;grid-row:2;min-width:0;width:100%!important;flex:none!important}
+.stepRow.partResultMode>.harnessVariant,.stepRow.partResultMode>.cableCustom,.stepRow.partResultMode>.partCustom,.stepRow.partResultMode>.partDetail{grid-column:3/5;grid-row:3;min-width:0;width:100%!important;flex:none!important}
+.stepRow.simpleResultMode{display:grid;grid-template-columns:25px 34px minmax(0,1fr) auto 30px;gap:5px;align-items:center}
+.stepRow.simpleResultMode>.stepNo{grid-column:1;grid-row:1}.stepRow.simpleResultMode>.moveControls{grid-column:2;grid-row:1;width:34px}
+.stepRow.simpleResultMode>select.stepSelect{grid-column:3;grid-row:1;min-width:0;width:100%;flex:none;font-size:13px;padding:8px 5px}
+.stepRow.simpleResultMode>.resultToggle{grid-column:4;grid-row:1;display:block;min-width:76px;padding:8px 6px;font-size:12px}
+.stepRow.simpleResultMode>button:last-child{grid-column:5;grid-row:1;padding:7px 3px;min-width:0}
+.stepRow.simpleResultMode>.statusDetail{grid-column:3/5;grid-row:2;min-width:0;width:100%!important;flex:none!important}
+@media(max-width:600px){
+ .stepRow.partResultMode,.stepRow.simpleResultMode{grid-template-columns:22px 28px minmax(0,1fr) auto 24px;gap:3px}
+ .stepRow.partResultMode>.moveControls,.stepRow.simpleResultMode>.moveControls{width:28px}
+ .stepRow.partResultMode>select.stepSelect,.stepRow.simpleResultMode>select.stepSelect{font-size:12px;padding:8px 3px}
+ .stepRow.partResultMode>.replaceResult,.stepRow.partResultMode>.reassembleResult,.stepRow.partResultMode>.assembleResult,.stepRow.simpleResultMode>.resultToggle{min-width:76px;padding:8px 4px;font-size:11px}
+ .stepRow.partResultMode>.reTarget,.stepRow.partResultMode>.harnessVariant,.stepRow.partResultMode>.cableCustom,.stepRow.partResultMode>.partCustom,.stepRow.partResultMode>.partDetail,.stepRow.simpleResultMode>.statusDetail{font-size:13px;padding:9px 7px}
+}
+
+/* V96: ICT board selector and Pass/Fail share one compact row. */
+.stepRow.ictMode{display:grid;grid-template-columns:25px 34px minmax(112px,1fr) minmax(145px,1.15fr) 76px 30px;gap:4px;align-items:center}
+.stepRow.ictMode>.stepNo{grid-column:1;grid-row:1}
+.stepRow.ictMode>.moveControls{grid-column:2;grid-row:1;width:34px}
+.stepRow.ictMode>select.stepSelect{grid-column:3;grid-row:1;min-width:0;width:100%;flex:none;font-size:13px;padding:8px 4px}
+.stepRow.ictMode>.ictTarget{grid-column:4;grid-row:1;display:block!important;min-width:0;width:100%!important;flex:none!important;font-size:13px;padding:8px 5px}
+.stepRow.ictMode>.resultToggle:not(.furtherDebug):not(.replaceResult):not(.reassembleResult):not(.assembleResult){grid-column:5;grid-row:1;display:block!important;min-width:0;width:100%;padding:8px 5px;font-size:12px}
+.stepRow.ictMode>button:last-child{grid-column:6;grid-row:1;padding:7px 3px;min-width:0}
+.stepRow.ictMode>.ictCustom{grid-column:3/6;grid-row:2;min-width:0;width:100%!important;flex:none!important}
+.stepRow button.resultToggle:not(.fail){background:#dff4e5;color:#176b36}
+.stepRow button.resultToggle.fail{background:#ffe3e3;color:#b42318}
+
+.stepRow button{padding:9px;background:#fff0f0;color:#b42318}
+.small{font-size:12px;color:#6b7280;margin-top:5px}.errorDetail{user-select:text;-webkit-user-select:text}
+@media(max-width:600px){body{padding:10px}.grid>div{width:100%}.card{padding:13px}.stepRow{gap:6px}.stepRow select,.stepRow input{font-size:14px;padding:10px}.stepRow button{padding:8px 10px}}
+
+.snInputRow{display:flex;gap:8px;align-items:stretch}
+.ocrInputRow{display:flex;gap:7px;align-items:stretch}.ocrInputRow input{min-width:0;flex:1}.ocrBtn{flex:0 0 auto;background:#2563a6;color:#fff;padding:0 12px;white-space:nowrap;font-size:13px}.ocrNote{font-size:11px;color:#64748b;margin-top:4px}
+.ocrStatus{display:none;margin-top:8px;padding:9px 11px;border-radius:8px;background:#eef5ff;color:#23466e;font-size:13px;line-height:1.45;word-break:break-word} :root.dark .ocrStatus{background:#172b43;color:#c7ddff}
+.srFileInput{position:fixed!important;left:-9999px!important;top:0!important;width:1px!important;height:1px!important;opacity:0.01!important;pointer-events:none!important}
+.fileLabelBtn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;text-align:center;box-sizing:border-box}
+#ocrToast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100002;display:none;max-width:min(92vw,520px);padding:10px 14px;border-radius:10px;background:#1e3a5f;color:#fff;font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:center}
+.snInputRow .sn{min-width:0;flex:1}
+.scanQrBtn{flex:0 0 auto;border:0;border-radius:9px;padding:0 14px;background:#2563a6;color:#fff;font-weight:650;font-size:14px;white-space:nowrap}
+.scanQrBtn:active{opacity:.8}
+.qrModal{position:fixed;inset:0;background:#000b;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}
+.qrPanel{width:min(100%,480px);background:#fff;color:#202124;border-radius:16px;padding:16px}
+.qrPanel h3{margin:0 0 8px;font-size:18px}
+.qrPanel p{font-size:14px;color:#5f6368;margin:0 0 12px}
+.qrVideoWrap{background:#111;border-radius:12px;overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center}
+.qrVideo{width:100%;max-height:55vh;object-fit:cover;display:block}
+.qrActions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.qrActions button{border:0;border-radius:9px;padding:10px 14px;font:inherit}
+.qrClose{background:#e8eaed;color:#202124}
+.qrStatus{margin-top:10px!important;min-height:20px}
+@media(max-width:420px){.scanQrBtn{padding:0 10px;font-size:13px}}
+
+/* V75 appearance controls */
+body{font-size:calc(16px * var(--ui-scale))}
+label{font-size:calc(13px * var(--ui-scale))}.small,.sectionHelp{font-size:calc(12px * var(--ui-scale))}.errorDetail{font-size:calc(12px * var(--ui-scale))!important}
+#appearanceBar{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+#appearanceBar button,#appearanceBar select{width:auto;min-height:36px;padding:6px 10px;font-size:13px;border-radius:8px}
+#appearanceBar .appearanceLabel{font-size:12px;color:#64748b}
+:root.dark{color:#e5e7eb;background:#111827}
+:root.dark body{color:#e5e7eb;background:#111827}
+:root.dark .card{background:#1f2937;border-color:#374151;box-shadow:none}
+:root.dark input,:root.dark select,:root.dark textarea{background:#111827;color:#e5e7eb;border-color:#4b5563}
+:root.dark label,:root.dark .hint,:root.dark .small,:root.dark .sectionHelp{color:#cbd5e1}
+:root.dark .secondary{background:#374151;color:#e5e7eb}
+:root.dark .danger{background:#512b32;color:#fecaca}
+:root.dark .stepNo{color:#cbd5e1}
+:root.dark .moveStep{background:#374151!important;color:#e5e7eb!important;border-color:#4b5563!important}
+:root.dark .resultToggle{background:#164e35;color:#bbf7d0}
+:root.dark .resultToggle.fail{background:#5b2525;color:#fecaca}
+:root.dark footer{color:#9ca3af!important}
+
+/* Version changelog */
+.versionInfo{display:inline-flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.changelog{display:inline-block;text-align:left;font-size:12px;vertical-align:middle}
+.changelog summary{cursor:pointer;list-style:none;border:1px solid #cbd5e1;border-radius:7px;padding:5px 9px;color:#64748b;user-select:none}
+.changelog summary::-webkit-details-marker{display:none}
+.changelog summary:after{content:'＋';margin-left:6px}
+.changelog[open] summary:after{content:'－'}
+.changelogPanel{margin:8px auto 0;padding:10px 13px;max-width:440px;border:1px solid #dfe3e8;border-radius:9px;background:#f8fafc;color:#475569;line-height:1.65}
+.changelogPanel strong{color:#334155}
+:root.dark .changelog summary{border-color:#4b5563;color:#cbd5e1}
+:root.dark .changelogPanel{background:#111827;border-color:#374151;color:#cbd5e1}
+:root.dark .changelogPanel strong{color:#f3f4f6}
+
+/* V88: consistent, visible dropdown indicator on every select (mobile + desktop) */
+select{appearance:none!important;-webkit-appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6472' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px 16px!important;padding-right:36px!important}
+:root.dark select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
+select:focus{outline:2px solid #3985df;outline-offset:1px}
+.autoSaveNote{font-size:12px;color:#64748b;align-self:center}
+:root.dark .autoSaveNote{color:#cbd5e1}
+.validationBox{border:1px solid #e0a33a;background:#fff8e8;color:#7a4b00;border-radius:9px;padding:10px 12px;margin:10px 0;line-height:1.5}
+:root.dark .validationBox{background:#3b2f1b;border-color:#9a6b22;color:#ffe0a3}
+
+
+/* V89: visible copy feedback after report generation */
+#copyNotice{display:none;margin:10px 0 0;padding:10px 13px;border-radius:9px;font-size:14px;font-weight:700;line-height:1.45;background:#e8f7ed;color:#176534;border:1px solid #8ac99d}
+#copyNotice.show{display:block}
+:root.dark #copyNotice{background:#153522;color:#a7f3bd;border-color:#287447}
+
+/* V101: stabilize ICT row geometry on iPhone-sized screens. */
+.stepRow.ictMode{
+  display:grid!important;
+  width:100%;
+  grid-template-columns:22px 30px minmax(0,.88fr) minmax(0,1.12fr) 66px 26px;
+  gap:4px;
+  align-items:center;
+}
+.stepRow.ictMode>.stepNo{grid-column:1;grid-row:1;min-width:0;width:100%;text-align:center}
+.stepRow.ictMode>.moveControls{grid-column:2;grid-row:1;width:30px;min-width:0;flex:none}
+.stepRow.ictMode>select.stepSelect{grid-column:3;grid-row:1;min-width:0!important;width:100%!important;max-width:100%;flex:none!important}
+.stepRow.ictMode>.ictTarget{grid-column:4;grid-row:1;min-width:0!important;width:100%!important;max-width:100%;flex:none!important}
+.stepRow.ictMode>.resultToggle:not(.furtherDebug):not(.replaceResult):not(.reassembleResult):not(.assembleResult){grid-column:5;grid-row:1;min-width:0!important;width:100%!important;max-width:100%;white-space:nowrap}
+.stepRow.ictMode>button:last-child{grid-column:6;grid-row:1;min-width:0;width:100%;padding:6px 1px}
+.stepRow.ictMode>.ictCustom{grid-column:3/6;grid-row:2;min-width:0;width:100%!important}
+@media(max-width:600px){
+ .stepRow.ictMode{grid-template-columns:20px 28px minmax(0,.9fr) minmax(0,1.1fr) 62px 24px;gap:3px;padding:3px}
+ .stepRow.ictMode>.moveControls{width:28px;gap:2px}
+ .stepRow.ictMode>.moveControls .moveStep{width:28px;min-width:28px;padding:2px!important}
+ .stepRow.ictMode>select.stepSelect,.stepRow.ictMode>.ictTarget{font-size:12px;padding:8px 3px!important}
+ .stepRow.ictMode>.resultToggle:not(.furtherDebug):not(.replaceResult):not(.reassembleResult):not(.assembleResult){font-size:11px;padding:8px 3px!important}
+ .stepRow.ictMode>button:last-child{font-size:12px;padding:6px 1px}
+}
+@media(max-width:360px){
+ .stepRow.ictMode{grid-template-columns:18px 26px minmax(0,.9fr) minmax(0,1.1fr) 58px 22px;gap:2px}
+ .stepRow.ictMode>select.stepSelect,.stepRow.ictMode>.ictTarget{font-size:11px;padding:7px 2px!important}
+ .stepRow.ictMode>.resultToggle:not(.furtherDebug):not(.replaceResult):not(.reassembleResult):not(.assembleResult){font-size:10px}
+}
+
+/* V104: Check layout is two clean horizontal rows; result is no longer a tall narrow column.
+   Harness checks expose the same fixed model list as Replace/Reassemble/Assemble. */
+.stepRow.checkMode{
+ display:grid!important;
+ grid-template-columns:22px 30px minmax(0,1fr) minmax(0,1fr) 68px 26px!important;
+ grid-template-rows:auto auto auto!important;
+ gap:5px!important;
+ align-items:center!important;
+}
+.stepRow.checkMode .stepNo{grid-column:1!important;grid-row:1!important}
+.stepRow.checkMode .moveControls{grid-column:2!important;grid-row:1!important;width:30px!important;flex-direction:column!important}
+.stepRow.checkMode .stepSelect{grid-column:3/6!important;grid-row:1!important;min-width:0!important;width:100%!important;font-size:13px!important}
+.stepRow.checkMode>button:last-child{grid-column:6!important;grid-row:1!important}
+.stepRow.checkMode .checkPart{grid-column:3!important;grid-row:2!important;display:block!important;min-width:0!important;width:100%!important;font-size:13px!important;padding:9px 6px!important}
+.stepRow.checkMode .checkName{grid-column:4!important;grid-row:2!important;display:block!important;min-width:0!important;width:100%!important;font-size:13px!important;padding:9px 6px!important}
+.stepRow.checkMode .checkResult{grid-column:5!important;grid-row:2!important;display:block!important;min-width:0!important;width:100%!important;min-height:44px!important;font-size:12px!important;padding:7px 3px!important}
+.stepRow.checkMode .checkHarness{grid-column:3/6!important;grid-row:3!important;min-width:0!important;width:100%!important;font-size:13px!important;padding:9px 6px!important}
+@media(max-width:600px){
+ .stepRow.checkMode{grid-template-columns:20px 28px minmax(0,1fr) minmax(0,1fr) 64px 24px!important;gap:4px!important}
+ .stepRow.checkMode .stepSelect{font-size:12px!important;padding:8px 4px!important}
+ .stepRow.checkMode .checkPart,.stepRow.checkMode .checkName{font-size:12px!important;padding:8px 5px!important}
+ .stepRow.checkMode .checkResult{font-size:11px!important;padding:6px 2px!important}
+ .stepRow.checkMode .checkHarness{font-size:12px!important;padding:8px 5px!important}
+}
+@media(max-width:360px){
+ .stepRow.checkMode{grid-template-columns:18px 26px minmax(0,1fr) minmax(0,1fr) 58px 22px!important;gap:3px!important}
+}
+
+/* V105: Harness 型號選單被「補充位置／編號」輸入框蓋住（兩者原本同在 grid-row:3，
+   輸入框 z-index:1 蓋在選單上）。改為自動往下排列，各欄位不再重疊。 */
+.stepRow.partResultMode>.harnessVariant,.stepRow.partResultMode>.cableCustom,.stepRow.partResultMode>.partCustom,.stepRow.partResultMode>.partDetail,
+.stepRow.inlineFields>.harnessVariant,.stepRow.inlineFields>.cableCustom,.stepRow.inlineFields>.partCustom,.stepRow.inlineFields>.partDetail,.stepRow.inlineFields>.reburnJtagOption{grid-column:3/5!important;grid-row:auto!important}
+
+
+/* V107: QR scanner */
+.qrActions{flex-wrap:wrap;justify-content:space-between}
+.qrActions button{min-height:42px}
+.qrVideoWrap{position:relative}
+.qrFrame{position:absolute;left:25%;top:25%;width:50%;height:50%;border:2px dashed #ffffffd0;border-radius:10px;pointer-events:none;box-shadow:0 0 0 9999px #00000038}
+#qrStatus{white-space:pre-line}
+#qrZoomRow{display:none;align-items:center;gap:8px;margin-top:8px}
+#qrZoomRow input{flex:1;min-height:30px;padding:0}
+#qrTorch.on{background:#fff3c4;color:#7a5200}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="appearanceBar"><span class="appearanceLabel">外觀</span><button type="button" id="themeToggle" class="secondary">🌙 深色</button><span class="appearanceLabel">字體</span><button type="button" id="fontDown" class="secondary">A−</button><button type="button" id="fontUp" class="secondary">A＋</button><button type="button" id="fontReset" class="secondary">重設</button></div>
+<div id="wechatBanner" style="display:none;background:#fff7ed;border:1px solid #fb923c;color:#9a3412;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.5"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><strong>⚠️ 偵測到微信內建瀏覽器</strong><br>微信內建瀏覽器可能會清除暫存或限制拍照／OCR。建議點右上角 <strong>⋯</strong> → <strong>「在瀏覽器打開」</strong>（Chrome／Edge／系統瀏覽器）以穩定保存暫存與使用 OCR。</div><button type="button" id="wechatBannerClose" style="background:transparent;color:#9a3412;padding:2px 6px;font-size:16px;min-height:auto">×</button></div></div><h1>GAUR / BISON SN Report Generator</h1>
+<p class="hint">GAUR / BISON 維修紀錄：選擇型號（GAUR / BISON）、輸入 SN、Station（R_JTAG / R_FT）、Error Code、Status 及 SUB-BIN，產生報告或一日報告。</p>
+<div id="records"></div>
+<div class="actions">
+<button class="secondary" id="add">＋ 新增一筆</button>
+<button class="primary" id="generate">產生報告</button>
+<div id="copyNotice" role="status" aria-live="polite"></div>
+<button class="secondary" id="copy">複製全部</button>
+<button class="secondary" id="copyNotes" type="button">📝 複製（備忘錄防連結）</button>
+<button class="secondary" id="parseOutput">從輸出回填欄位</button>
+<button class="danger" id="clear">清空全部</button>
+</div>
+<div class="card">
+<div class="cardhead"><h2>輸出結果</h2><span class="small" id="count"></span></div>
+<textarea id="output" placeholder="報告輸出區
+
+• 產生報告：按上方「產生報告」，結果會顯示在這裡。
+• 回填欄位：貼上既有報告後按「從輸出回填欄位」，系統會盡量自動選取對應選單；無法辨識的步驟會保留原文。
+• 生成一日報告：先將當天所有報告貼到這裡，再按下方「生成一日報告」，系統會整理有 SN 的紀錄、重新編號，並移除 RC 清號代碼。
+
+提示：開始輸入或貼上內容後，這段灰色說明會自動消失。"></textarea>
+<div class="actions" style="margin:10px 0 0"><button class="secondary" id="dailyReport" type="button">生成一日報告</button></div>
+
+</div>
+</div>
+
+<datalist id="errorOptions"><option value="自訂輸入"></option>
+<option value="7 : Run_Authenticator_Win.etf Failed 1 0 1"></option>
+<option value="11 : Salamandra_CPLDs_Erase_All.stp Failed 1 0 1"></option>
+<option value="initial_setup_jig_control-jig_power_on-ERROR-JIGControllerException"></option>
+<option value="power_on-burn_os_if_needed_and_boot_os-ERROR-TimeoutError;">Burn OS Timeout</option>
+<option value="194 : SW_U74_Via_U8_U9_Bit1_U12_U13_MUXs_ct.cvf Failed 1 0 1"></option>
+<option value="197 : SW_U78_Via_U8_U9_Bit1_U10_U11_MUXs_ct.cvf Failed 1 0 1"></option>
+<option value="103 : Pwr_Good_OSFP_CTRL_Sense-all_ct.cvf Failed 1 0 1"></option>
+<option value="176 Pwr_Good_AVDD_Sense-all_ct.cvf"></option>
+<option value="63: CMEX_U52_BIOS_Flash_program_8MHz.etf Failed 101"></option>
+<option value="monitoring_with_load-monitoring_vrs_with_load-FAIL-MEASUREMENT;"></option>
+<option value="sbc_storage_usb-passmark-FAIL-MEASUREMENT"></option>
+<option value="power_on-config_static_ip-ERROR-Exception;"></option>
+<option value="stress-run_stress_1-ERROR-Exception;"></option>
+<option value="linkup-ib_link_stress_1-FAIL-MEASUREMENT;"></option>
+<option value="stress-run_stress_1-FAIL-MEASUREMENT;"></option>
+<option value="osfp_load_enable-osfp_load_enable-ERROR-ValueError;"></option>
+<option value="osfp-normalize_osfp_temperatures-FAIL-MEASUREMENT;"></option>
+<option value="power_on_with_fw-verify_asic_fw_state-FAIL-MEASUREMENT;"></option>
+<option value="ic_a2d_group-mvcr_test-ERROR-ValueError;"></option>
+<option value="monitoring_under_stress-read_voltage_and_current_values-FAIL-MEASUREMENT;"></option>
+<option value="power_on-update_pcie_dev-ERROR-ValueError;"></option>
+<option value="physical_security_asics-fmon_vmon_scp_p0-FAIL-MEASUREMENT;"></option>
+<option value="monitoring_under_stress-calculate_planarity_deltas-FAIL-MEASUREMENT;"></option>
+<option value="osfp_load_enable-osfp_load_enable-ERROR-MTCError;"></option>
+<option value="monitoring_vis_without_load-monitoring_without_load-FAIL-MEASUREMENT;"></option>
+<option value="monitoring_comex_cpu-read_voltage_current-FAIL-MEASUREMENT;"></option>
+<option value="180 : Salamandra_interconnect_ic.cvf Failed 1 0 1"></option>
+<option value="linkup-ib_link_stress_1-ERROR-TimeoutError;"></option>
+<option value="osfp-calculate_osfp_power_and_theta-FAIL-MEASUREMENT;"></option>
+<option value="latch_array_bist_asics-verify_asic_fw_state-FAIL-MEASUREMENT;"></option>
+<option value="linkup-ib_link_stress_1-ERROR-Exception;"></option>
+<option value="osfp-attributes-FAIL-MEASUREMENT;"></option>
+<option value="188 : SW_U101_MX25U51294_ID_0x3A_ct.cvf Failed 1 0 1"></option>
+<option value="ic_a2d_group-mvcr_test-FAIL-MEASUREMENT;"></option>
+<option value="lbist_asics-lbist-FAIL-MEASUREMENT;"></option>
+<option value="monitoring_under_stress-summerize_asic_calculations_asics-FAIL-MEASUREMENT;"></option>
+</datalist>
+<datalist id="netNameOptions"><option value="自訂輸入"></option>
+<option value="SW_GP_PL_AVDD_T_PG"></option>
+<option value="SW_GP_OSFP_SWB_CONTROLLER1_PG"></option>
+<option value="PORTS_GP_OSFP_CONTROLLER_PG"></option>
+<option value="NA"></option>
+</datalist>
+<datalist id="subbinOptions">
+<option value="自訂輸入"></option>
+<option value="NA"></option>
+<option value="swb_psu_1_pn-PSU1 PN"></option>
+<option value="swb_psu_2_pn-PSU2 PN"></option>
+<option value="swb_psu_3_pn-PSU3 PN"></option>
+<option value="swb_psu_4_pn-PSU4 PN"></option>
+<option value="FAN_TACH_1_FRONT_100rpm-FAN_TACH_1_FRONT 100 Percent RPM"></option>
+<option value="FAN_TACH_1_FRONT_50rpm-FAN_TACH_1_FRONT 50 Percent RPM"></option>
+<option value="FAN_TACH_1_REAR_50rpm-FAN_TACH_1_REAR 50 Percent RPM"></option>
+<option value="FAN_TACH_2_FRONT_100rpm-FAN_TACH_2_FRONT 100 Percent RPM"></option>
+<option value="FAN_TACH_3_FRONT_100rpm-FAN_TACH_3_FRONT 100 Percent RPM"></option>
+<option value="FAN_TACH_4_FRONT_100rpm-FAN_TACH_4_FRONT 100 Percent RPM"></option>
+<option value="FAN_TACH_5_FRONT_100rpm-FAN_TACH_5_FRONT 100 Percent RPM"></option>
+<option value="fan_board_TMP102_temperature-Measures the FAN board ambient TMP102 temperature in Celsius units"></option>
+<option value="PS1_IOUT-Measures the psu: swb_psu1_murata_right iout value in Ampere units"></option>
+<option value="PS1_IOUT_without_load-Measures the psu: swb_psu1_murata_right iout value in Ampere units without load"></option>
+<option value="PS3_IOUT_without_load-Measures the psu: swb_psu3_murata_left iout value in Ampere units without load"></option>
+<option value="mnb_mps2855_rail1_VOUT-Measuring RAIL:1 VOUT 1(V)"></option>
+<option value="swb_mps2891_62h_vdd_m_rail_1_VOUT-Measuring RAIL:1 VOUT VDD Main (V)"></option>
+<option value="swb_mps2891_62h_vdd_m_TEMPERATURE-Measuring temperature in Celsius"></option>
+<option value="swb_mps2891_63h_vdd_t_0_1_TEMPERATURE-Measuring temperature in Celsius"></option>
+<option value="swb_mps2891_63h_vdd_t_0_rail_1_IOUT-Measuring RAIL:1 IOUT VDD Tile:0 (A)"></option>
+<option value="swb_mps2891_67h_dvdd_t_0_rail_1_IOUT-Measuring RAIL:1 IOUT DVDD Tile:0 (A)"></option>
+<option value="swb_mps2891_6Ch_hvdd_t_0_3_rail_1_VOUT-Measuring RAIL:1 VOUT HVDD Tiles:0-3 (V)"></option>
+<option value="swb_mps2891_6Eh_vddscc_rail_1_IOUT-Measuring RAIL:1 IOUT VDDSCC (A)"></option>
+<option value="alb_asic_main_main_theta_1-Calculate Main Theta"></option>
+<option value="alb_asic_tile_7_asic_min_temp_1-Check Asic min Temperature"></option>
+<option value="tile_0_srds_t0_sensor_temperature-tile_0_srds_t0_sensor_temperature"></option>
+<option value="tile_3_srds_t3_sensor_temperature-tile_3_srds_t3_sensor_temperature"></option>
+<option value="tile_7_srds_t7_sensor_temperature-tile_7_srds_t7_sensor_temperature"></option>
+<option value="mnb_cpld-CPLD FIELD mnb_cpld"></option>
+<option value="LED_test_pass-Query to verify that connected SN passed LED test station"></option>
+<option value="MFT_version-MFT Version"></option>
+<option value="rtc_skew-Check RTC Skew"></option>
+<option value="ping_test-Ping Test"></option>
+<option value="packet_loss-Packet Loss"></option>
+<option value="usb_passmark_pass-Verify usb device passed passmark"></option>
+<option value="verify_lane_select-Verify lane select push"></option>
+<option value="verify_reset_pushed-Verify Reset button pushed"></option>
+<option value="ref_clock_stat__c0_max_freq-ref_clock_stat__c0_max_freq"></option>
+<option value="serdes_pll_group8_lockdet_err_cnt_unlocked_sticky-serdes_pll_group8_lockdet_err_cnt_unlocked_sticky"></option>
+<option value="rescan_status-The status of rescanning labels process at the end of the test"></option>
+<option value="Unit didnt start to boot!"></option>
+<option value="Failed to ping 192.168.10.20 after -0.5 seconds"></option>
+<option value="Exceeded repeat limit"></option>
+<option value="Lift sensor lift A states check failed"></option>
+<option value="Sensor AC insertion check failed"></option>
+<option value="Sensor cassette check failed"></option>
+<option value="Sensor uut placment check failed"></option>
+</datalist>
+<div class="qrModal" id="qrModal" role="dialog" aria-modal="true">
+<div class="qrPanel">
+<h3>掃描 SN 條碼（QR / Data Matrix）</h3>
+<p>把條碼放進虛線框內；光線不足可開閃光燈。也可以直接拍照或選照片辨識。</p>
+<div class="qrVideoWrap"><video class="qrVideo" id="qrVideo" playsinline muted autoplay></video><div class="qrFrame"></div></div>
+<div id="qrZoomRow"><span class="small">🔍 縮放</span><input type="range" id="qrZoom" min="1" max="4" step="0.1" value="1"></div>
+<div class="qrStatus small" id="qrStatus"></div>
+<div class="small" id="qrDiag" style="margin-top:4px;word-break:break-all"></div>
+<div class="qrActions">
+<button type="button" id="qrTorch" class="secondary" style="display:none">🔦 閃光燈：關</button>
+<label for="qrShot" id="qrShoot" class="secondary fileLabelBtn">📸 拍照辨識</label>
+<label for="qrFile" id="qrPhoto" class="secondary fileLabelBtn">🖼 選照片辨識</label>
+<button type="button" id="qrClose" class="qrClose">關閉</button>
+</div>
+<input type="file" id="qrFile" accept="image/*" class="srFileInput">
+<input type="file" id="qrShot" accept="image/*" capture="environment" class="srFileInput">
+</div>
+</div>
+<input type="file" id="ocrFile" accept="image/*" capture="environment" class="srFileInput">
+<input type="file" id="ocrFileLib" accept="image/*" class="srFileInput">
+<div id="ocrToast" role="status" aria-live="polite"></div>
+<div id="recordTemplate" style="display:none">
+<section class="card record">
+<div class="cardhead"><h2>資料 <span class="num"></span></h2><button class="danger remove" type="button">刪除此筆</button></div>
+<div class="grid">
+<div class="full"><label>型號（GAUR / BISON）</label>
+<select class="modelSelect">
+<option value="">請選擇型號</option>
+<optgroup label="GAUR">
+<option value="GAUR:SA004350">GAUR:SA004350</option>
+<option value="GAUR:SA004350_1">GAUR:SA004350_1</option>
+<option value="GAUR:SA004350_2">GAUR:SA004350_2</option>
+<option value="GAUR:SA004350_3">GAUR:SA004350_3</option>
+<option value="GAUR:SA007000">GAUR:SA007000</option>
+<option value="GAUR:SA007005">GAUR:SA007005</option>
+<option value="GAUR:SA007007">GAUR:SA007007</option>
+</optgroup>
+<optgroup label="BISON">
+<option value="BISON:SA007010">BISON:SA007010</option>
+<option value="BISON:SA007020">BISON:SA007020</option>
+<option value="BISON:SA007030">BISON:SA007030</option>
+<option value="BISON:SA007040">BISON:SA007040</option>
+<option value="BISON:SA007050">BISON:SA007050</option>
+<option value="BISON:SA007050_1">BISON:SA007050_1</option>
+</optgroup>
+<option value="__custom">自訂輸入</option>
+</select>
+<input class="modelCustom" placeholder="輸入自訂型號，例如 GAUR:SA004350" style="display:none;margin-top:6px">
+</div>
+<div><label>SN</label>
+<div class="snInputRow">
+<input class="sn" inputmode="numeric" placeholder="輸入 SN">
+<button type="button" class="scanQrBtn">📷 掃碼</button>
+</div>
+</div>
+<div><label>Station</label><select class="station"><option value="R_JTAG">R_JTAG</option><option value="R_FT">R_FT</option><option value="__custom">自訂輸入</option></select><input class="stationCustom customField" placeholder="輸入 Station" style="display:none;margin-top:6px"></div>
+<div class="full"><label>Error Code</label><div class="small">R_JTAG 顯示 JTAG / CVF 測試項目；R_FT 顯示 FT 測試項目。</div>
+<select class="errorSelect">
+<option value="">請選擇 Error Code</option>
+<option value="__custom">自訂輸入</option>
+<optgroup label="R_JTAG / CVF">
+<option value="7 : Gaur_CPLD_TAP2_infrastructure_inf.cvf Completed 1 0 1">7 : Gaur_CPLD_TAP2_infrastructure_inf.cvf</option>
+<option value="8 : Run_Authenticator.etf Failed 1 0 1">8 : Run_Authenticator.etf</option>
+<option value="9 : Run_Authenticator.etf Failed 1 0 1">9 : Run_Authenticator.etf</option>
+<option value="11 : Gaur_CPLD_TAP2_infrastructure_inf.cvf Failed 1 0 1">11 : Gaur_CPLD_TAP2_infrastructure_inf.cvf</option>
+<option value="14 : Gaur_CPLDs_Erase_All.stp Failed 1 0 1">14 : Gaur_CPLDs_Erase_All.stp</option>
+<option value="16 : SW_U438_PCAL6524_A3_Configure_All_Ports_Inputs_scr.cvf Failed 1 0 1">16 : SW_U438_PCAL6524_A3_Configure_All_Ports_Inputs_scr.cvf</option>
+<option value="22 : Bison_ASIC1_MP2891_Program_0x62_Verify_ID.etf Failed 1 0 1">22 : Bison_ASIC1_MP2891_Program_0x62_Verify_ID.etf</option>
+<option value="22 : Gaur_ASIC1_MP2891_Program_0x62_Verify_ID.etf Failed 1 0 1">22 : Gaur_ASIC1_MP2891_Program_0x62_Verify_ID.etf</option>
+<option value="23 : Gaur_ASIC1_MP2891_Program_0x63_Verify_ID.etf Failed 1 0 1">23 : Gaur_ASIC1_MP2891_Program_0x63_Verify_ID.etf</option>
+<option value="32 : Gaur_ASIC1_MP2891_Program_0x6E_Verify_ID.etf Failed 1 0 1">32 : Gaur_ASIC1_MP2891_Program_0x6E_Verify_ID.etf</option>
+<option value="52 : Gaur_ASIC1_MP2891_Program_0x6C_Rev0200.etf Failed 1 0 1">52 : Gaur_ASIC1_MP2891_Program_0x6C_Rev0200.etf</option>
+<option value="77 : CMEX_U51_BIOS_Flash_program.etf Failed 1 0 1">77 : CMEX_U51_BIOS_Flash_program.etf</option>
+<option value="80 : CMEX_U52_BIOS_Flash_program.etf Failed 1 0 1">80 : CMEX_U52_BIOS_Flash_program.etf</option>
+<option value="81 : CMEX_U51_BIOS_Flash_program_8MHz.etf Failed 1 0 1">81 : CMEX_U51_BIOS_Flash_program_8MHz.etf</option>
+<option value="107 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">107 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf</option>
+<option value="118 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">118 : Gaur_AMD_mid_TAP3_Infrastructure_inf.cvf</option>
+<option value="120 : AMD_mid_U57_Program.fpi Failed 1 0 1">120 : AMD_mid_U57_Program.fpi</option>
+<option value="120 : Bison_AMD_mid_TAP3_Infrastructure_inf.cvf Failed 1 0 1">120 : Bison_AMD_mid_TAP3_Infrastructure_inf.cvf</option>
+<option value="126 : Pwr_Good_5V_CLK_Sense-all_ct.cvf Failed 1 0 1">126 : Pwr_Good_5V_CLK_Sense-all_ct.cvf</option>
+<option value="134 : Pwr_Good_3.3V_OSC_Sense-all_ct.cvf Failed 1 0 1">134 : Pwr_Good_3.3V_OSC_Sense-all_ct.cvf</option>
+<option value="137 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf Failed 1 0 1">137 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf</option>
+<option value="143 : Pwr_Good_HVDD_T_Sense-all_ct.cvf Failed 1 0 1">143 : Pwr_Good_HVDD_T_Sense-all_ct.cvf</option>
+<option value="146 : Pwr_Good_DVDD_M_T_Sense-all_ct.cvf Failed 1 0 1">146 : Pwr_Good_DVDD_M_T_Sense-all_ct.cvf</option>
+<option value="150 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf Failed 1 0 1">150 : Pwr_Good_VDD_M_T_Sense-all_ct.cvf</option>
+<option value="179 : Gaur_ALBATROSS_TAP1_infrasructure_inf.cvf Failed 1 0 1">179 : Gaur_ALBATROSS_TAP1_infrasructure_inf.cvf</option>
+<option value="181 : Gaur_TAP1_TAP2_TAP3_infrastructure_inf.cvf Failed 1 0 1">181 : Gaur_TAP1_TAP2_TAP3_infrastructure_inf.cvf</option>
+<option value="182 : Gaur_TAP1_TAP2_TAP3_interconnect_ic.cvf Failed 1 0 1">182 : Gaur_TAP1_TAP2_TAP3_interconnect_ic.cvf</option>
+<option value="183 : Gaur_TAP1_TAP2_TAP3_BusWire_bus.cvf Failed 1 0 1">183 : Gaur_TAP1_TAP2_TAP3_BusWire_bus.cvf</option>
+<option value="184 : Gaur_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">184 : Gaur_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf</option>
+<option value="185 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">185 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="186 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">186 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="187 : PPB_Boards_9_12_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">187 : PPB_Boards_9_12_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="188 : PPB_Boards_13_16_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">188 : PPB_Boards_13_16_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="189 : PPB_Boards_17_20_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">189 : PPB_Boards_17_20_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="190 : PPB_Boards_21_24_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">190 : PPB_Boards_21_24_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="191 : PPB_Boards_25_28_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">191 : PPB_Boards_25_28_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="192 : PPB_Boards_29_32_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">192 : PPB_Boards_29_32_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="194 : AMD_U23_SN74LVC2G66_ct.cvf Failed 1 0 1">194 : AMD_U23_SN74LVC2G66_ct.cvf</option>
+<option value="198 : AMD_CMEX_J2_SODIMM_EEPROM_Test_ct.cvf Failed 1 0 1">198 : AMD_CMEX_J2_SODIMM_EEPROM_Test_ct.cvf</option>
+<option value="199 : SW_U27_M24C32_A1_FRU_Via_U151_U152_Bit_6_VPD_R_W_scr.cvf Failed 1 0 1">199 : SW_U27_M24C32_A1_FRU_Via_U151_U152_Bit_6_VPD_R_W_scr.cvf</option>
+<option value="200 : SW_U427_LSF0101_ct.cvf Failed 1 0 1">200 : SW_U427_LSF0101_ct.cvf</option>
+<option value="205 : SW_U328_LSF0108_Via_U472_U473_ct.cvf Failed 1 0 1">205 : SW_U328_LSF0108_Via_U472_U473_ct.cvf</option>
+<option value="208 : SW_U434_74LVC2G66_Via_U151_U152_Bit_3_ct.cvf Failed 1 0 1">208 : SW_U434_74LVC2G66_Via_U151_U152_Bit_3_ct.cvf</option>
+<option value="210 : SW_U330_MX25L25645G_Flash-ID_ct.cvf Failed 1 0 1">210 : SW_U330_MX25L25645G_Flash-ID_ct.cvf</option>
+<option value="213 : SW_U206_LPM_PRST_P57_P60_ct.cvf Failed 1 0 1">213 : SW_U206_LPM_PRST_P57_P60_ct.cvf</option>
+<option value="219 : SW_U200_LPM_PRST_P45_P48_ct.cvf Failed 1 0 1">219 : SW_U200_LPM_PRST_P45_P48_ct.cvf</option>
+<option value="225 : SW_U194_LPM_PRST_P33_P36_ct.cvf Failed 1 0 1">225 : SW_U194_LPM_PRST_P33_P36_ct.cvf</option>
+<option value="230 : SW_U189_RST_INT_P25_P28_ct.cvf Failed 1 0 1">230 : SW_U189_RST_INT_P25_P28_ct.cvf</option>
+<option value="231 : SW_U188_LPM_PRST_P21_P24_ct.cvf Failed 1 0 1">231 : SW_U188_LPM_PRST_P21_P24_ct.cvf</option>
+<option value="233 : SW_U186_LPM_PRST_P13_P16_ct.cvf Failed 1 0 1">233 : SW_U186_LPM_PRST_P13_P16_ct.cvf</option>
+<option value="242 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">242 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf</option>
+<option value="243 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf Failed 1 0 1">243 : Bison_TAP1_TAP2_TAP3_PU&amp;PD_pull.cvf</option>
+<option value="243 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">243 : PPB_Boards_1_4_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="244 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf Failed 1 0 1">244 : PPB_Boards_5_8_Present_Pwr-Good_Step-By-Step_ct.cvf</option>
+<option value="253 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">253 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3</option>
+<option value="254 : TIME1_U8_SiTime_Prog.fpi Failed 1 0 1">254 : TIME1_U8_SiTime_Prog.fpi</option>
+<option value="258 : SW_U427_LSF0101_ct.cvf Failed 1 0 1">258 : SW_U427_LSF0101_ct.cvf</option>
+<option value="258 : TIME1_SiTime_SYNC_BRD1_Sense_ct.cvf Failed 1 0 1">258 : TIME1_SiTime_SYNC_BRD1_Sense_ct.cvf</option>
+<option value="260 : TIME2_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">260 : TIME2_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3</option>
+<option value="262 : SW_U327_LSF0108_Via_U472_U473_ct.cvf Failed 1 0 1">262 : SW_U327_LSF0108_Via_U472_U473_ct.cvf</option>
+<option value="265 : TIME2_SiTime_SYNC_BRD2_Sense_ct.cvf Failed 1 0 1">265 : TIME2_SiTime_SYNC_BRD2_Sense_ct.cvf</option>
+<option value="295 : SW_Main_U55_ISP000851_Rev0800_OPN_Program.stp Failed 1 0 1">295 : SW_Main_U55_ISP000851_Rev0800_OPN_Program.stp</option>
+<option value="296 : SW_Ports1_U58_ISP000625_Rev0500_OPN_Program.stp Failed 1 0 1">296 : SW_Ports1_U58_ISP000625_Rev0500_OPN_Program.stp</option>
+<option value="297 : SW_Ports2_U57_ISP000594_Rev0400_OPN_Program.stp Failed 1 0 1">297 : SW_Ports2_U57_ISP000594_Rev0400_OPN_Program.stp</option>
+<option value="298 : AMD_U22_ISP000579_Rev0300_OPN_Program.stp Failed 1 0 1">298 : AMD_U22_ISP000579_Rev0300_OPN_Program.stp</option>
+<option value="312 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3 Failed 1 0 1">312 : TIME1_U8_SiTime_BR24G128_EEPROM_Via_CPLD_SW_U151_U152_Bit_3</option>
+</optgroup>
+<optgroup label="Power On / Setup / Teardown">
+<option value="initial_setup_jig_control-jig_power_on-ERROR-AttributeError;">initial_setup_jig_control-jig_power_on-ERROR-AttributeError;</option>
+<option value="initial_setup_jig_control-setup-ERROR-RuntimeError;">initial_setup_jig_control-setup-ERROR-RuntimeError;</option>
+<option value="initial_setup-initialize_dhcp_conf-ERROR-ShellException;">initial_setup-initialize_dhcp_conf-ERROR-ShellException;</option>
+<option value="initial_setup-mft_revision-FAIL-MEASUREMENT;">initial_setup-mft_revision-FAIL-MEASUREMENT;</option>
+<option value="initial_setup-mst_restart-ERROR-ShellException;">initial_setup-mst_restart-ERROR-ShellException;</option>
+<option value="INITIAL-CHECK_SETUP-Interrupted">INITIAL-CHECK_SETUP-Interrupted</option>
+<option value="INITIAL-CPLD_REVISION_TEST-FAIL_CPLD_LPC_MFT_HOST_READ_TRANSACTION;">INITIAL-CPLD_REVISION_TEST-FAIL_CPLD_LPC_MFT_HOST_READ_TRANSACTION;</option>
+<option value="INITIAL-GET_ULT_DATA;">INITIAL-GET_ULT_DATA;</option>
+<option value="INITIAL-INITIAL_SETUP;">INITIAL-INITIAL_SETUP;</option>
+<option value="INITIAL-INITIAL_SETUP-FAIL_CPU_RS232_CPU_BOOT;">INITIAL-INITIAL_SETUP-FAIL_CPU_RS232_CPU_BOOT;</option>
+<option value="INITIAL-INITIAL_SETUP-FAIL_CPU_RS232_DHCP;">INITIAL-INITIAL_SETUP-FAIL_CPU_RS232_DHCP;</option>
+<option value="INITIAL-INITIAL_SETUP-FAIL_CPU_RS232_FILE_COPY;">INITIAL-INITIAL_SETUP-FAIL_CPU_RS232_FILE_COPY;</option>
+<option value="INITIAL-INITIAL_SETUP-FAIL_CPU_RS232_RESULT;">INITIAL-INITIAL_SETUP-FAIL_CPU_RS232_RESULT;</option>
+<option value="INITIAL-INITIAL_SETUP-FAIL_IP_POWER_CMD;">INITIAL-INITIAL_SETUP-FAIL_IP_POWER_CMD;</option>
+<option value="INITIAL-INITIAL_SETUP-UNKNOWN;">INITIAL-INITIAL_SETUP-UNKNOWN;</option>
+<option value="power_on-burn_os_if_needed_and_boot_os-ERROR-OutOfBandException;">power_on-burn_os_if_needed_and_boot_os-ERROR-OutOfBandException;</option>
+<option value="power_on-burn_os_if_needed_and_boot_os-ERROR-TimeoutError;">power_on-burn_os_if_needed_and_boot_os-ERROR-TimeoutError;</option>
+<option value="power_on-config_static_ip-ERROR-Exception;">power_on-config_static_ip-ERROR-Exception;</option>
+<option value="power_on-create_mst_devices-ERROR-ShellException;">power_on-create_mst_devices-ERROR-ShellException;</option>
+<option value="power_on-create_mst_devices-ERROR-TIMEOUT;">power_on-create_mst_devices-ERROR-TIMEOUT;</option>
+<option value="power_on-ip_power_status-ERROR-InvalidResponseId;">power_on-ip_power_status-ERROR-InvalidResponseId;</option>
+<option value="power_on-ip_power_status-ERROR-Timeout;">power_on-ip_power_status-ERROR-Timeout;</option>
+<option value="power_on-read_fuse_missmatch-FAIL-MEASUREMENT;">power_on-read_fuse_missmatch-FAIL-MEASUREMENT;</option>
+<option value="power_on-update_pcie_dev-ERROR-ValueError;">power_on-update_pcie_dev-ERROR-ValueError;</option>
+<option value="power_on_before_stress-power_cycle_and_boot_os_before_stress-ERROR-Exception;">power_on_before_stress-power_cycle_and_boot_os_before_stress-ERROR-Exception;</option>
+<option value="power_on_before_stress-power_cycle_and_boot_os_before_stress-ERROR-ShellException;">power_on_before_stress-power_cycle_and_boot_os_before_stress-ERROR-ShellException;</option>
+<option value="power_on_with_fw-power_cycle_and_boot_os_with_mem_test-ERROR-OutOfBandException;">power_on_with_fw-power_cycle_and_boot_os_with_mem_test-ERROR-OutOfBandException;</option>
+<option value="power_on_with_fw-update_pcie_dev-ERROR-ValueError;">power_on_with_fw-update_pcie_dev-ERROR-ValueError;</option>
+<option value="enter_livefish_mode-reboot_and_boot_os-ERROR-OutOfBandException;">enter_livefish_mode-reboot_and_boot_os-ERROR-OutOfBandException;</option>
+<option value="enter_livefish_mode-verify_lf_mode-FAIL-MEASUREMENT;">enter_livefish_mode-verify_lf_mode-FAIL-MEASUREMENT;</option>
+<option value="test_teardown-jig_init-ERROR-Timeout;">test_teardown-jig_init-ERROR-Timeout;</option>
+<option value="test_teardown-jig_power_off-ERROR-AttributeError;">test_teardown-jig_power_off-ERROR-AttributeError;</option>
+<option value="test_teardown-jig_power_off-ERROR-MTCRError;">test_teardown-jig_power_off-ERROR-MTCRError;</option>
+<option value="test_teardown-jig_power_off-ERROR-UserInputTimeout;">test_teardown-jig_power_off-ERROR-UserInputTimeout;</option>
+<option value="test_teardown-rescan_labels-FAIL-MEASUREMENT;">test_teardown-rescan_labels-FAIL-MEASUREMENT;</option>
+</optgroup>
+<optgroup label="PSU / Monitoring / Fans">
+<option value="check_fru_eeprom_data-get_psu_data-ERROR-Exception;">check_fru_eeprom_data-get_psu_data-ERROR-Exception;</option>
+<option value="check_fru_eeprom_data-get_psu_data-ERROR-TimeoutError;">check_fru_eeprom_data-get_psu_data-ERROR-TimeoutError;</option>
+<option value="check_fru_eeprom_data-get_psu_data-FAIL-MEASUREMENT;">check_fru_eeprom_data-get_psu_data-FAIL-MEASUREMENT;</option>
+<option value="fans-fans_test-FAIL-MEASUREMENT;">fans-fans_test-FAIL-MEASUREMENT;</option>
+<option value="monitoring_under_stress_and_informative_thermal_data-informative_monitoring_for_thrmal_debug-FAIL-MEASUREMENT;">monitoring_under_stress_and_informative_thermal_data-informative_monitoring_for_thrmal_debug-FAIL-MEASUREMENT;</option>
+<option value="monitoring_with_osfp_load_enable-monitoring_a-FAIL-MEASUREMENT;">monitoring_with_osfp_load_enable-monitoring_a-FAIL-MEASUREMENT;</option>
+<option value="monitoring_without_osfp_load_enable-monitoring_a-FAIL-MEASUREMENT;">monitoring_without_osfp_load_enable-monitoring_a-FAIL-MEASUREMENT;</option>
+<option value="monitoring_without_osfp_load_enable-monitoring_b-ERROR-MTCRError;">monitoring_without_osfp_load_enable-monitoring_b-ERROR-MTCRError;</option>
+<option value="monitoring_without_osfp_load_enable-monitoring_b-ERROR-TimeoutError;">monitoring_without_osfp_load_enable-monitoring_b-ERROR-TimeoutError;</option>
+<option value="monitoring_without_osfp_load_enable-monitoring_b-FAIL-MEASUREMENT;">monitoring_without_osfp_load_enable-monitoring_b-FAIL-MEASUREMENT;</option>
+<option value="prog_power_regulators-prog_power_regulators_asics-ERROR-MTCRError;">prog_power_regulators-prog_power_regulators_asics-ERROR-MTCRError;</option>
+<option value="prog_power_regulators-prog_power_regulators_asics-ERROR-TimeoutError;">prog_power_regulators-prog_power_regulators_asics-ERROR-TimeoutError;</option>
+<option value="ps_1_2_monitoring-ps_1_2_leg_status_verify-FAIL-MEASUREMENT;">ps_1_2_monitoring-ps_1_2_leg_status_verify-FAIL-MEASUREMENT;</option>
+<option value="ps_1_2_monitoring-ps2_monitoring_b-FAIL-MEASUREMENT;">ps_1_2_monitoring-ps2_monitoring_b-FAIL-MEASUREMENT;</option>
+<option value="ps_1_4_monitoring-ps4_monitoring_a-ERROR-Exception;">ps_1_4_monitoring-ps4_monitoring_a-ERROR-Exception;</option>
+<option value="ps_1_4_monitoring-ps4_monitoring_b-FAIL-MEASUREMENT;">ps_1_4_monitoring-ps4_monitoring_b-FAIL-MEASUREMENT;</option>
+<option value="ps_3_4_monitoring-ps_3_4_leg_status_verify-FAIL-MEASUREMENT;">ps_3_4_monitoring-ps_3_4_leg_status_verify-FAIL-MEASUREMENT;</option>
+<option value="ps_3_4_monitoring-ps3_monitoring_b-FAIL-MEASUREMENT;">ps_3_4_monitoring-ps3_monitoring_b-FAIL-MEASUREMENT;</option>
+</optgroup>
+<optgroup label="OSFP">
+<option value="osfp_power_enable-osfp_load_enable-ERROR-MTCRError;">osfp_power_enable-osfp_load_enable-ERROR-MTCRError;</option>
+<option value="osfp_power_enable-osfp_load_enable-ERROR-ValueError;">osfp_power_enable-osfp_load_enable-ERROR-ValueError;</option>
+<option value="osfp-attributes-FAIL-MEASUREMENT;">osfp-attributes-FAIL-MEASUREMENT;</option>
+<option value="osfp-low_speed_lpmod-ERROR-MTCRError;">osfp-low_speed_lpmod-ERROR-MTCRError;</option>
+<option value="osfp-low_speed_lpmod-FAIL-MEASUREMENT;">osfp-low_speed_lpmod-FAIL-MEASUREMENT;</option>
+<option value="osfp-low_speed_modprs_int-FAIL-MEASUREMENT;">osfp-low_speed_modprs_int-FAIL-MEASUREMENT;</option>
+<option value="osfp-mnb_test_modedisable-ERROR-MTCRError;">osfp-mnb_test_modedisable-ERROR-MTCRError;</option>
+<option value="osfp-reset-ERROR-KeyError;">osfp-reset-ERROR-KeyError;</option>
+<option value="osfp-reset-FAIL-MEASUREMENT;">osfp-reset-FAIL-MEASUREMENT;</option>
+</optgroup>
+<optgroup label="IB Linkup / Stress / FOM">
+<option value="ib_linkup-ib_linkup-ERROR-Exception;">ib_linkup-ib_linkup-ERROR-Exception;</option>
+<option value="ib_linkup-ib_linkup-ERROR-ValueError;">ib_linkup-ib_linkup-ERROR-ValueError;</option>
+<option value="ib_linkup-ib_linkup-FAIL-MEASUREMENT;">ib_linkup-ib_linkup-FAIL-MEASUREMENT;</option>
+<option value="ib_linkup-linkup_setup-ERROR-ShellException;">ib_linkup-linkup_setup-ERROR-ShellException;</option>
+<option value="fom_test-alb_asic_osfp-ERROR-OSError;">fom_test-alb_asic_osfp-ERROR-OSError;</option>
+<option value="fom_test-alb_asic_osfp-ERROR-TIMEOUT;">fom_test-alb_asic_osfp-ERROR-TIMEOUT;</option>
+<option value="stress-bit_flip_check_1-FAIL-MEASUREMENT;">stress-bit_flip_check_1-FAIL-MEASUREMENT;</option>
+<option value="stress-collect_amber_1-FAIL-RepeatError;">stress-collect_amber_1-FAIL-RepeatError;</option>
+<option value="stress-collect_amber_2-FAIL-RepeatError;">stress-collect_amber_2-FAIL-RepeatError;</option>
+<option value="stress-collect_amber_3-FAIL-RepeatError;">stress-collect_amber_3-FAIL-RepeatError;</option>
+<option value="stress-ib_link_stress_1-ERROR-Exception;">stress-ib_link_stress_1-ERROR-Exception;</option>
+<option value="stress-ib_link_stress_1-FAIL-MEASUREMENT;">stress-ib_link_stress_1-FAIL-MEASUREMENT;</option>
+<option value="stress-ib_link_stress_2-ERROR-Exception;">stress-ib_link_stress_2-ERROR-Exception;</option>
+<option value="stress-ib_link_stress_2-FAIL-MEASUREMENT;">stress-ib_link_stress_2-FAIL-MEASUREMENT;</option>
+<option value="stress-idle_linkup_temperatures_alb_asic-FAIL-MEASUREMENT;">stress-idle_linkup_temperatures_alb_asic-FAIL-MEASUREMENT;</option>
+<option value="stress-parse_amber_nic_1-FAIL-MEASUREMENT;">stress-parse_amber_nic_1-FAIL-MEASUREMENT;</option>
+<option value="stress-parse_amber_switch-FAIL-MEASUREMENT;">stress-parse_amber_switch-FAIL-MEASUREMENT;</option>
+<option value="stress-parse_amber_switch_1-FAIL-MEASUREMENT;">stress-parse_amber_switch_1-FAIL-MEASUREMENT;</option>
+<option value="stress-parse_amber_switch_2-FAIL-MEASUREMENT;">stress-parse_amber_switch_2-FAIL-MEASUREMENT;</option>
+<option value="stress-parse_amber_switch_3-FAIL-MEASUREMENT;">stress-parse_amber_switch_3-FAIL-MEASUREMENT;</option>
+<option value="stress-run_stress_1-ERROR-ShellException;">stress-run_stress_1-ERROR-ShellException;</option>
+<option value="stress-run_stress_2-ERROR-ShellException;">stress-run_stress_2-ERROR-ShellException;</option>
+<option value="stress-run_stress_3-ERROR-ShellException;">stress-run_stress_3-ERROR-ShellException;</option>
+<option value="stress-stress_setup_2-ERROR-ShellException;">stress-stress_setup_2-ERROR-ShellException;</option>
+<option value="stress-x86_pcie_check_and_clear-ERROR-ValueError;">stress-x86_pcie_check_and_clear-ERROR-ValueError;</option>
+</optgroup>
+<optgroup label="LED Test">
+<option value="confirm_boards_pass-confirm_boards_pass-FAIL-MEASUREMENT;">confirm_boards_pass-confirm_boards_pass-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__link1_green-FAIL-MEASUREMENT;">led_test-auto_test_phase__link1_green-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__link1_orange-FAIL-MEASUREMENT;">led_test-auto_test_phase__link1_orange-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__link2_green-FAIL-MEASUREMENT;">led_test-auto_test_phase__link2_green-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__link2_orange-FAIL-MEASUREMENT;">led_test-auto_test_phase__link2_orange-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__link3_green-FAIL-MEASUREMENT;">led_test-auto_test_phase__link3_green-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__system1_blue-FAIL-MEASUREMENT;">led_test-auto_test_phase__system1_blue-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__system2_green-FAIL-MEASUREMENT;">led_test-auto_test_phase__system2_green-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__system3_green-FAIL-MEASUREMENT;">led_test-auto_test_phase__system3_green-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__system4_orange-FAIL-MEASUREMENT;">led_test-auto_test_phase__system4_orange-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__system5_green-FAIL-MEASUREMENT;">led_test-auto_test_phase__system5_green-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase__system6_orange-FAIL-MEASUREMENT;">led_test-auto_test_phase__system6_orange-FAIL-MEASUREMENT;</option>
+<option value="led_test-auto_test_phase-ERROR-RuntimeError;">led_test-auto_test_phase-ERROR-RuntimeError;</option>
+<option value="led_test-auto_test_phase-FAIL-MEASUREMENT;">led_test-auto_test_phase-FAIL-MEASUREMENT;</option>
+<option value="manual_led_test-manual_led-ERROR-MTCRError;">manual_led_test-manual_led-ERROR-MTCRError;</option>
+<option value="manual_led_test-manual_led-FAIL-MEASUREMENT;">manual_led_test-manual_led-FAIL-MEASUREMENT;</option>
+<option value="ref_setup-ref_setup_phase-FAIL-MEASUREMENT;">ref_setup-ref_setup_phase-FAIL-MEASUREMENT;</option>
+<option value="NOMINAL_VOLTAGE-INITIAL_REF_SETUP;">NOMINAL_VOLTAGE-INITIAL_REF_SETUP;</option>
+<option value="NOMINAL_VOLTAGE-INITIAL_REF_SETUP-FAIL_LEDS_TEST_RIGHT_FOUND;">NOMINAL_VOLTAGE-INITIAL_REF_SETUP-FAIL_LEDS_TEST_RIGHT_FOUND;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_ETH_LINK_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_ETH_LINK_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_ETH_PHY_OFF;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_ETH_PHY_OFF;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_ETH_PHY_ORANGE;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_ETH_PHY_ORANGE;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_FAN_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_FAN_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LEDS_TEST_VERIFY_LED_DISTANCE;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LEDS_TEST_VERIFY_LED_DISTANCE;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK1_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK1_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK1_OFF;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK1_OFF;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK1_ORANGE;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK1_ORANGE;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK2_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK2_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK2_ORANGE;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK2_ORANGE;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK3_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK3_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK4_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK4_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK4_OFF;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK4_OFF;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK5_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK5_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK6_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_LINK6_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_PS_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_PS_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_STATUS_GREEN;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_STATUS_GREEN;</option>
+<option value="NOMINAL_VOLTAGE-LEDS_TEST-FAIL_UID_OFF;">NOMINAL_VOLTAGE-LEDS_TEST-FAIL_UID_OFF;</option>
+</optgroup>
+<optgroup label="ASIC / BIST / Clock / CPLD / GPIO">
+<option value="clock_boards-verify_clock_boards_external_eeproms-FAIL-MEASUREMENT;">clock_boards-verify_clock_boards_external_eeproms-FAIL-MEASUREMENT;</option>
+<option value="core_pll-core_pll_test-ERROR-MTCRError;">core_pll-core_pll_test-ERROR-MTCRError;</option>
+<option value="cpld_revision-cpld_update-FAIL-MEASUREMENT;">cpld_revision-cpld_update-FAIL-MEASUREMENT;</option>
+<option value="customization_fw_burn-pre_fw_burn-ERROR-ShellException;">customization_fw_burn-pre_fw_burn-ERROR-ShellException;</option>
+<option value="eeprom_burn-swb_eeprom_vpd-ERROR-ShellException;">eeprom_burn-swb_eeprom_vpd-ERROR-ShellException;</option>
+<option value="get_ult_data-asics_verify_fuses_data-ERROR-RequestException;">get_ult_data-asics_verify_fuses_data-ERROR-RequestException;</option>
+<option value="get_ult_data-update_fuse_data-ERROR-ShellException;">get_ult_data-update_fuse_data-ERROR-ShellException;</option>
+<option value="ic_gpio_group-asics_gpio_defaults-FAIL-MEASUREMENT;">ic_gpio_group-asics_gpio_defaults-FAIL-MEASUREMENT;</option>
+<option value="ic_pcie_asics-pcie_ic_side_check_errors-FAIL-MEASUREMENT;">ic_pcie_asics-pcie_ic_side_check_errors-FAIL-MEASUREMENT;</option>
+<option value="interconnection-interconnection_test-FAIL-MEASUREMENT;">interconnection-interconnection_test-FAIL-MEASUREMENT;</option>
+<option value="interrupts-interrupts_phase-FAIL-MEASUREMENT;">interrupts-interrupts_phase-FAIL-MEASUREMENT;</option>
+<option value="ism_asics-ism-ERROR-AttributeError;">ism_asics-ism-ERROR-AttributeError;</option>
+<option value="ism_asics-ism-FAIL-MEASUREMENT;">ism_asics-ism-FAIL-MEASUREMENT;</option>
+<option value="memory_bist_asics-mbist-ERROR-AttributeError;">memory_bist_asics-mbist-ERROR-AttributeError;</option>
+<option value="memory_bist_asics-mbist-ERROR-MTCRError;">memory_bist_asics-mbist-ERROR-MTCRError;</option>
+<option value="osc_test-osc-FAIL-MEASUREMENT;">osc_test-osc-FAIL-MEASUREMENT;</option>
+<option value="ppm_group-ppm_test-ERROR-MTCRError;">ppm_group-ppm_test-ERROR-MTCRError;</option>
+<option value="serdes_pll_group-alb_serdes_pll-FAIL-MEASUREMENT;">serdes_pll_group-alb_serdes_pll-FAIL-MEASUREMENT;</option>
+<option value="system_gpio-system_gpio_cplds-ERROR-MTCRError;">system_gpio-system_gpio_cplds-ERROR-MTCRError;</option>
+<option value="system_gpio-system_gpio_cplds-FAIL-MEASUREMENT;">system_gpio-system_gpio_cplds-FAIL-MEASUREMENT;</option>
+<option value="tpm_group-tpm_phase-ERROR-TIMEOUT;">tpm_group-tpm_phase-ERROR-TIMEOUT;</option>
+<option value="verify_fw_burn-return_asic1_quaden_to_original_state-ERROR-ShellException;">verify_fw_burn-return_asic1_quaden_to_original_state-ERROR-ShellException;</option>
+</optgroup>
+<optgroup label="Other FT">
+<option value="lane_select_button-jig_setup-ERROR-ShellException;">lane_select_button-jig_setup-ERROR-ShellException;</option>
+<option value="lane_select_button-lane_press-ERROR-MTCRError;">lane_select_button-lane_press-ERROR-MTCRError;</option>
+<option value="lane_select_button-lane_press-FAIL-MEASUREMENT;">lane_select_button-lane_press-FAIL-MEASUREMENT;</option>
+<option value="lane_select_button-lane_setup-FAIL-MEASUREMENT;">lane_select_button-lane_setup-FAIL-MEASUREMENT;</option>
+<option value="reset_button-reset_test-FAIL-MEASUREMENT;">reset_button-reset_test-FAIL-MEASUREMENT;</option>
+<option value="rtc-rtc_skew-ERROR-ValueError;">rtc-rtc_skew-ERROR-ValueError;</option>
+<option value="rtc-rtc_skew-FAIL-MEASUREMENT;">rtc-rtc_skew-FAIL-MEASUREMENT;</option>
+<option value="sbc_ping_eth0-eth0_ping_test-FAIL-MEASUREMENT;">sbc_ping_eth0-eth0_ping_test-FAIL-MEASUREMENT;</option>
+<option value="sbc_storage_usb-passmark-FAIL-MEASUREMENT;">sbc_storage_usb-passmark-FAIL-MEASUREMENT;</option>
+<option value="FAIL_MANAGER_TIMEOUT;">FAIL_MANAGER_TIMEOUT;</option>
+<option value="FAIL_PRE_INSERT_TEST_RESULTS_ON_ULT;">FAIL_PRE_INSERT_TEST_RESULTS_ON_ULT;</option>
+<option value="Missing BIN;">Missing BIN;</option>
+<option value="No data found">No data found</option>
+</optgroup>
+</select>
+<select class="errorLoadType" style="display:none;margin-top:7px"><option value="vrs">VRS</option><option value="osfp">OSFP</option></select>
+<select class="errorAin" style="display:none;margin-top:7px"><option value="0">AIN0</option><option value="1">AIN1</option><option value="2">AIN2</option><option value="3">AIN3</option></select>
+<input class="errorCustom" placeholder="輸入自訂 Error Code" style="display:none;margin-top:7px">
+<div class="errorDetail" aria-live="polite" style="display:none;margin-top:7px;padding:9px 11px;border:1px solid #444;border-radius:8px;font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:#b8c2ce"></div>
+</div>
+<div class="full">
+<label>Status</label>
+<div class="quickTip">提示：每一行代表一個維修步驟。先選動作，再填出現的零件或結果欄位；不確定分類時可選「自訂輸入」。</div>
+<div class="sectionHelp">先選擇「檢查／測試」，再選擇「維修／處理」；需要調整順序時，使用 ↑ ↓ 按鈕。</div>
+<div class="statusSteps"></div>
+<button class="secondary addStep" type="button" style="margin-top:7px">＋ 新增 Status</button>
+</div>
+<div class="full"><label>NET NAME</label><div class="ocrInputRow"><input class="netNameText" list="netNameOptions" placeholder="選擇常用 NET NAME，或直接輸入新項目"><button type="button" class="ocrBtn" data-ocr-target="netNameText">📷 OCR</button></div></div>
+<div class="full"><label>SUB-BIN</label><div class="ocrInputRow"><input class="subbinText" list="subbinOptions" placeholder="選擇常用 SUB-BIN，或直接輸入新項目"><button type="button" class="ocrBtn" data-ocr-target="subbinText">📷 OCR</button></div><div class="ocrNote">拍攝或選擇照片後，請只框選 NET NAME／SUB-BIN 的值；保留原始細節辨識，結果需人工確認。</div></div>
+<div class="full ocrStatus" role="status" aria-live="polite"></div>
+<div class="full rcSection" style="display:none"><label>RC 清號代碼</label>
+<select class="rcCode">
+<option value="">不選擇 RC</option>
+<option value="RC35">RC35 — 未做過任何拆解／NTF</option>
+<option value="RC56">RC56 — 沒有換料，僅重新組裝 Cable 或板子</option>
+<option value="RC48">RC48 — 需更換料件（Cable／板子）</option>
+</select>
+<div class="rcPartFields">
+<label>更換零件 / Part</label>
+<select class="rcPart">
+<option value="">選擇零件</option>
+<option value="Cable / Harness">Cable / Harness</option>
+<option value="MGMT Board">MGMT Board</option>
+<option value="SWB">SWB</option>
+<option value="PDB">PDB</option>
+<option value="OSFP Board">OSFP Board</option>
+<option value="BMC">BMC</option>
+<option value="SSD">SSD</option>
+<option value="Leakage Sensor">Leakage Sensor</option>
+<option value="J48 Sensor">J48 Sensor</option>
+<option value="Other">Other / 自填</option>
+</select>
+<input class="rcPartCustom" placeholder="補充型號／位置（可留空；選 Other 時填零件名稱）">
+</div>
+</div>
+</div>
+</section>
+</div>
+<script>
+var records=document.getElementById('records');
+var templateHTML=document.getElementById('recordTemplate').innerHTML;
+var statusGroups=[
+ {name:'檢查／測試',items:[
+  {label:'Check',result:'check_test'},
+  {label:'Test resistance',result:'resistance_test'}
+ ]},
+ {name:'維修／處理',items:[
+  {label:'Retest JTAG',result:true},{label:'Reburn JTAG',result:true},{label:'Retest DFT',result:true},{label:'ICT',result:true},
+  {label:'Reassemble',result:'reassemble_part'},
+  {label:'Assemble',result:'assemble_part'},
+  {label:'Replace',result:'replace_part'},{label:'Need RE to change',result:'handoff_part'},{label:'Need RE to rework',result:'handoff_part'},
+  {label:'Need RE do ICT',result:'ict_handoff'},
+  {label:'Need RE to assemble',result:'assemble_handoff'}
+ ]},
+ {name:'其他',items:[
+  {label:'NTF',result:null},{label:'Need further debug',result:null},{label:'Check out',result:null},{label:'自訂輸入',result:'custom'}
+ ]}
+];
+function getAssemblePartText(row){
+ var target=row.querySelector('.reTarget').value;
+ var detail=row.querySelector('.partDetail').value.trim();
+ var cable=row.querySelector('.cableCustom').value.trim();
+ var hv=row.querySelector('.harnessVariant').value;
+ var custom=row.querySelector('.partCustom').value.trim();
+ if(!target)return '';
+ if(target==='Other')return custom;
+ if(target==='Cable')return 'Cable / Harness'+(cable?' '+cable:'');
+ if(target==='Harness')return 'Cable / Harness'+(hv?' '+hv:'')+(detail?' '+detail:'');
+ var map={'OSFP board':'OSFP Board','MGMT board':'MGMT Board','I/O board':'Other'};
+ var part=map[target]||target;
+ if(target==='I/O board')return 'I/O board'+(detail?' '+detail:'');
+ return part+(detail?' '+detail:'');
+}
+function updateRCVisibility(card){
+ var found=false,hasNTF=false,assembleRow=null;
+ card.querySelectorAll('.stepRow').forEach(function(row){
+  var sel=row.querySelector('.stepSelect');
+  if(!sel||!sel.value||sel.value==='custom')return;
+  var ids=sel.value.split('_'),item=statusGroups[Number(ids[0])]&&statusGroups[Number(ids[0])].items[Number(ids[1])];
+  if(item&&item.label==='Check out')found=true;
+  if(item&&item.label==='NTF')hasNTF=true;
+  if(item&&item.result==='assemble_part')assembleRow=row;
+ });
+ var section=card.querySelector('.rcSection'),rc=card.querySelector('.rcCode');
+ section.style.display=found?'block':'none';
+ if(found&&assembleRow){
+  rc.value='RC48';rc.dataset.autoSelected='true';
+  var partText=getAssemblePartText(assembleRow);
+  if(partText)setRC48PartText(card,partText);
+  else if(rc.dataset.autoSelected==='true'){card.querySelector('.rcPart').value='';card.querySelector('.rcPartCustom').value='';card.querySelector('.rcPartFields').classList.remove('show');}
+ }else if(found&&hasNTF){
+  rc.value='RC35';rc.dataset.autoSelected='true';
+ }else if(rc.dataset.autoSelected==='true'){
+  rc.value='';rc.dataset.autoSelected='';
+ }
+ if(!found){
+  rc.value='';rc.dataset.autoSelected='';
+  card.querySelector('.rcPart').value='';
+  card.querySelector('.rcPartCustom').value='';
+  card.querySelector('.rcPartFields').classList.remove('show');
+ }
+}
+function collectPassedParts(card){
+ var found=[];
+ function add(v){v=String(v||'').trim().replace(/\s+/g,' ');if(v&&!found.some(function(x){return x.toLowerCase()===v.toLowerCase();}))found.push(v);}
+ card.querySelectorAll('.stepRow').forEach(function(r){
+  var sel=r.querySelector('.stepSelect');if(!sel||!sel.value||sel.value==='custom')return;
+  var ids=sel.value.split('_'),it=statusGroups[Number(ids[0])]&&statusGroups[Number(ids[0])].items[Number(ids[1])];if(!it)return;
+  var target=r.querySelector('.reTarget');if(!target)return;
+  if(it.result==='replace_part'&&r.querySelector('.replaceResult').dataset.state!=='pass')return;
+  if(it.result==='reassemble_part'&&r.querySelector('.reassembleResult').dataset.state!=='pass')return;
+  if(it.result!=='replace_part'&&it.result!=='reassemble_part')return;
+  var t=target.value,part='';
+  if(t==='Harness'){var hv=r.querySelector('.harnessVariant');part=(hv&&hv.value==='3 harness')?'3 harness':'harness'+(hv&&hv.value?' '+hv.value:'');}
+  else if(t==='Other')part=r.querySelector('.partCustom').value.trim();
+  else if(t==='Cable')part='Cable'+(r.querySelector('.cableCustom').value.trim()?' '+r.querySelector('.cableCustom').value.trim():'');
+  else part=t;
+  var detail=t==='Cable'?'':r.querySelector('.partDetail').value.trim();if(detail)part+=(part?' ':'')+detail;
+  add(part);
+ });
+ return found;
+}
+function addStep(card, presetValue){
+ var row=document.createElement('div');row.className='stepRow';
+ var no=document.createElement('span');no.className='stepNo';
+ var moveControls=document.createElement('div');moveControls.className='moveControls';
+ var moveUp=document.createElement('button');moveUp.type='button';moveUp.className='moveStep';moveUp.textContent='↑';moveUp.title='上移一步';moveUp.setAttribute('aria-label','上移一步');
+ var moveDown=document.createElement('button');moveDown.type='button';moveDown.className='moveStep';moveDown.textContent='↓';moveDown.title='下移一步';moveDown.setAttribute('aria-label','下移一步');
+ moveUp.onclick=function(){if(row.previousElementSibling){row.parentNode.insertBefore(row,row.previousElementSibling);renumberSteps(card);flashMoved(row);}};
+ moveDown.onclick=function(){if(row.nextElementSibling){row.parentNode.insertBefore(row,row.nextElementSibling.nextElementSibling);renumberSteps(card);flashMoved(row);}};
+ moveControls.appendChild(moveUp);moveControls.appendChild(moveDown);
+ var action=document.createElement('select');action.className='stepSelect';
+ var first=document.createElement('option');first.value='';first.textContent='選擇 Status';action.appendChild(first);
+ var customOption=document.createElement('option');customOption.value='custom';customOption.textContent='自訂輸入 …';action.appendChild(customOption);
+ for(var i=0;i<statusGroups.length;i++){
+  var og=document.createElement('optgroup');og.label=statusGroups[i].name;
+  for(var k=0;k<statusGroups[i].items.length;k++){
+   var op=document.createElement('option');op.value=i+'_'+k;var optItem=statusGroups[i].items[k];op.textContent=optItem.label+(['replace_part','handoff_part','resistance_test','check_test','ict_handoff','reassemble_part','assemble_part','assemble_handoff'].indexOf(optItem.result)>=0?' …':'');og.appendChild(op);
+  }
+  action.appendChild(og);
+ }
+ var result=document.createElement('button');result.type='button';result.className='resultToggle pass';result.textContent='Pass';result.style.display='none';result.dataset.state='pass';
+ var custom=document.createElement('input');custom.className='stepCustom';custom.placeholder='輸入 Status 內容…';custom.style.display='none';
+ var statusDetail=document.createElement('input');statusDetail.className='statusDetail';statusDetail.placeholder='補充資訊（可留空）…';statusDetail.style.display='none';
+ var reTarget=document.createElement('select');reTarget.className='reTarget';reTarget.style.display='none';
+ var reTargetFirst=document.createElement('option');reTargetFirst.value='';reTargetFirst.textContent='選擇零件';reTarget.appendChild(reTargetFirst);
+ var reTargets=['AMD','BMC','SWB','OSFP board','MGMT board','PDB','Cable','Harness','I/O board','MGMT TRAY','Other'];
+ for(var rt=0;rt<reTargets.length;rt++){var ro=document.createElement('option');ro.value=reTargets[rt];ro.textContent=reTargets[rt]==='Harness'?'harness':reTargets[rt];reTarget.appendChild(ro);}
+ var harnessVariant=document.createElement('select');harnessVariant.className='harnessVariant';harnessVariant.style.display='none';[['','選擇 Harness 型號'],['3 harness','3 harness'],['HAR002261','HAR002261'],['HAR002265','HAR002265'],['HAR002262','HAR002262']].forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];harnessVariant.appendChild(o);});
+ var cableInput=document.createElement('input');cableInput.className='cableCustom';cableInput.placeholder='Cable 編號（可留空）…';cableInput.style.display='none';
+ var partCustom=document.createElement('input');partCustom.className='partCustom';partCustom.placeholder='輸入零件名稱…';partCustom.style.display='none';
+ var partDetail=document.createElement('input');partDetail.className='partDetail';partDetail.placeholder='補充位置／編號（可留空）…';partDetail.style.display='none';
+ var reburnWrap=document.createElement('label');reburnWrap.className='reburnJtagOption';reburnWrap.style.display='none';reburnWrap.style.alignItems='center';reburnWrap.style.gap='5px';reburnWrap.style.whiteSpace='nowrap';reburnWrap.style.fontSize='12px';
+ var reburnCheckbox=document.createElement('input');reburnCheckbox.type='checkbox';reburnCheckbox.className='reburnJtagCheckbox';reburnCheckbox.style.width='auto';reburnCheckbox.style.flex='0 0 auto';
+ var reburnText=document.createElement('span');reburnText.textContent='and reburn JTAG';reburnWrap.appendChild(reburnCheckbox);reburnWrap.appendChild(reburnText);
+ var reassembleResult=document.createElement('button');reassembleResult.type='button';reassembleResult.className='resultToggle reassembleResult pass';reassembleResult.textContent='Pass';reassembleResult.dataset.state='pass';reassembleResult.style.display='none';
+ var replaceResult=document.createElement('button');replaceResult.type='button';replaceResult.className='resultToggle replaceResult';replaceResult.textContent='Pass';replaceResult.dataset.state='pass';replaceResult.style.display='none';
+ var assembleResult=document.createElement('button');assembleResult.type='button';assembleResult.className='resultToggle assembleResult pass';assembleResult.textContent='Pass';assembleResult.dataset.state='pass';assembleResult.style.display='none';
+ var resistanceName=document.createElement('input');resistanceName.className='resistanceName';resistanceName.placeholder='測試項目，例如 J16…';resistanceName.style.display='none';resistanceName.style.flex='1 1 150px';resistanceName.style.width='auto';
+ var resistanceResult=document.createElement('select');resistanceResult.className='resistanceToggle resistanceResult';resistanceResult.style.display='none';resistanceResult.style.flex='0 0 82px';
+ var resistanceOhms=document.createElement('input');resistanceOhms.className='resistanceOhms';resistanceOhms.type='text';resistanceOhms.inputMode='decimal';resistanceOhms.placeholder='阻值（Ω），例如 18';resistanceOhms.style.display='none';
+ ['OK','Fail','Open'].forEach(function(v){var o=document.createElement('option');o.value=v.toLowerCase();o.textContent=v;resistanceResult.appendChild(o);});
+ var checkPart=document.createElement('select');checkPart.className='checkPart';checkPart.style.display='none';var cp0=document.createElement('option');cp0.value='';cp0.textContent='選擇零件';checkPart.appendChild(cp0);reTargets.concat(['Cable / Harness','Leakage Sensor','J48 Sensor','Other']).filter(function(v,i,a){return a.indexOf(v)===i;}).forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;checkPart.appendChild(o);});
+ var checkHarness=document.createElement('select');checkHarness.className='checkHarness';checkHarness.style.display='none';[['','選擇 Harness 型號'],['3 harness','3 harness'],['HAR002261','HAR002261'],['HAR002265','HAR002265'],['HAR002262','HAR002262']].forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];checkHarness.appendChild(o);});
+ var checkName=document.createElement('input');checkName.className='checkName';checkName.placeholder='補充位置／編號（可留空）';checkName.style.display='none';checkName.style.flex='1 1 110px';checkName.style.width='auto';
+ var checkResult=document.createElement('select');checkResult.className='resistanceToggle checkResult';checkResult.style.display='none';checkResult.style.flex='0 0 112px';
+ ['OK','Fail','Missing'].forEach(function(v){var o=document.createElement('option');o.value=v.toLowerCase();o.textContent=v;checkResult.appendChild(o);});
+ var ictTarget=document.createElement('select');ictTarget.className='ictTarget';ictTarget.style.display='none';ictTarget.style.flex='1 1 150px';ictTarget.style.width='auto';ictTarget.setAttribute('aria-label','選擇 ICT Board');
+ var ictBoardFirst=document.createElement('option');ictBoardFirst.value='';ictBoardFirst.textContent='選擇 Board';ictTarget.appendChild(ictBoardFirst);
+ ['AMD','BMC','SWB','OSFP board','MGMT board','PDB','I/O board'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;ictTarget.appendChild(o);});var ictOther=document.createElement('option');ictOther.value='__custom__';ictOther.textContent='自填入';ictTarget.appendChild(ictOther);
+ var ictCustom=document.createElement('input');ictCustom.className='ictCustom';ictCustom.placeholder='自填 Board 名稱';ictCustom.style.display='none';ictCustom.style.flex='1 1 150px';ictCustom.style.width='auto';
+ var furtherDebug=document.createElement('button');furtherDebug.type='button';furtherDebug.className='resultToggle furtherDebug';furtherDebug.textContent='Further debug: OFF';furtherDebug.dataset.state='off';furtherDebug.style.display='none';
+ var remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='刪除此步驟';
+ remove.onclick=function(){row.parentNode.removeChild(row);renumberSteps(card);updateRCVisibility(card);};
+ action.onchange=function(){
+  updateRCVisibility(card);
+  // Reset every conditional control when Status changes. Hidden values must not leak
+  // into another Status or reappear as stale blank fields after switching back.
+  custom.style.display='none';custom.value='';
+  statusDetail.style.display='none';statusDetail.value='';
+  result.style.display='none';result.dataset.state='pass';result.textContent='Pass';result.className='resultToggle pass';
+  assembleResult.style.display='none';assembleResult.dataset.state='pass';assembleResult.textContent='Pass';assembleResult.className='resultToggle assembleResult pass';
+  reTarget.style.display='none';reTarget.value='';
+  harnessVariant.style.setProperty('display','none','important');harnessVariant.value='';
+  cableInput.style.display='none';cableInput.value='';
+  partCustom.style.display='none';partCustom.value='';partCustom.placeholder='輸入零件名稱…';
+  partDetail.style.display='none';partDetail.value='';
+  reburnWrap.style.display='none';reburnCheckbox.checked=false;
+  replaceResult.style.display='none';replaceResult.dataset.state='pass';replaceResult.textContent='Pass';replaceResult.className='resultToggle replaceResult pass';
+  reassembleResult.style.display='none';reassembleResult.dataset.state='pass';reassembleResult.textContent='Pass';reassembleResult.className='resultToggle reassembleResult pass';
+  resistanceName.style.display='none';resistanceName.value='';resistanceResult.style.display='none';resistanceResult.value='ok';resistanceOhms.style.display='none';resistanceOhms.value='';
+  checkPart.style.display='none';checkPart.value='';checkHarness.style.setProperty('display','none','important');checkHarness.value='';checkName.style.display='none';checkName.value='';checkResult.style.display='none';checkResult.value='ok';
+  ictTarget.style.display='none';ictTarget.value='';ictCustom.style.display='none';ictCustom.value='';
+  furtherDebug.style.display='none';furtherDebug.dataset.state='off';furtherDebug.textContent='Further debug: OFF';furtherDebug.className='resultToggle furtherDebug';
+  row.classList.remove('resistanceMode','checkMode','inlineFields','ictMode','ictCustomMode','partResultMode','simpleResultMode');
+  if(action.value==='custom'){custom.style.display='block';return;}
+  if(!action.value)return;
+  var ids=action.value.split('_'),item=statusGroups[Number(ids[0])].items[Number(ids[1])];
+  // NTF 必須搭配 Check out：若尚未存在，程式自動新增第二筆 Status。
+  if(item.label==='NTF'){
+   var hasCheckOut=false;
+   card.querySelectorAll('.stepRow').forEach(function(existingRow){
+    if(existingRow===row)return;
+    var existingSelect=existingRow.querySelector('.stepSelect');
+    if(!existingSelect||!existingSelect.value||existingSelect.value==='custom')return;
+    var existingIds=existingSelect.value.split('_');
+    var existingItem=statusGroups[Number(existingIds[0])]&&statusGroups[Number(existingIds[0])].items[Number(existingIds[1])];
+    if(existingItem&&existingItem.label==='Check out')hasCheckOut=true;
+   });
+   if(!hasCheckOut&&!window.__backfilling){
+    var autoCheckOutRow=addStep(card);
+    autoCheckOutRow.dataset.autoNtfCheckOut='true';
+    var autoCheckOutSelect=autoCheckOutRow.querySelector('.stepSelect');
+    autoCheckOutSelect.value='2_2';
+    autoCheckOutSelect.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+  }
+  if(item.result==='custom_text'){custom.style.display='block';custom.placeholder='補充內容…';}
+  if(item.result==='ict_handoff'){ictTarget.style.display='block';row.classList.add('inlineFields');furtherDebug.style.display='inline-block';furtherDebug.textContent='Further debug: OFF';furtherDebug.dataset.state='off';furtherDebug.className='resultToggle furtherDebug';}
+  if(item.result===true){if(item.label==='ICT'){ictTarget.style.display='block';row.classList.add('ictMode');}else if(item.label==='Retest JTAG'||item.label==='Reburn JTAG'||item.label==='Retest DFT'){row.classList.add('simpleResultMode');statusDetail.style.display='block';}result.style.display='inline-block';result.textContent='Pass';result.dataset.state='pass';result.className='resultToggle pass';}
+  if(item.result==='reassemble_part'){row.classList.add('partResultMode');reTarget.style.display='block';reassembleResult.style.display='inline-block';reassembleResult.dataset.state='pass';reassembleResult.textContent='Pass';reassembleResult.className='resultToggle reassembleResult pass';}
+  if(item.result==='assemble_part'){row.classList.add('partResultMode');reTarget.style.display='block';assembleResult.style.display='inline-block';assembleResult.dataset.state='pass';assembleResult.textContent='Pass';assembleResult.className='resultToggle assembleResult pass';}
+  if(item.result==='assemble_handoff'){row.classList.add('inlineFields');reTarget.style.display='block';partCustom.style.display='block';partCustom.placeholder='自填零件名稱（可留空）…';}
+  if(item.result==='replace_part'){row.classList.add('partResultMode');reTarget.style.display='block';replaceResult.style.display='inline-block';replaceResult.textContent='Pass';replaceResult.dataset.state='pass';replaceResult.className='resultToggle replaceResult pass';}
+  if(item.result==='handoff_part'||item.result==='assemble_handoff'){
+   row.classList.add('inlineFields');reTarget.style.display='block';
+   var passed=collectPassedParts(card);
+   if(passed.length){
+    // 先將第一個 Pass 零件對應到選單；其餘零件與位置完整保留在補充欄位。
+    var knownParts=['AMD','BMC','SWB','OSFP board','MGMT board','PDB','Cable','Harness','I/O board'];
+    var selectedPart='', selectedDetail='', unmatched=[];
+    passed.forEach(function(sourcePart){
+     var matchedPart='';
+     for(var pi=0;pi<knownParts.length;pi++){
+      var kp=knownParts[pi];
+      var normalizedSource=sourcePart.toLowerCase().indexOf('3 harness')===0?'harness 3 harness'+sourcePart.slice(9):sourcePart;
+      if(normalizedSource.toLowerCase()===kp.toLowerCase() || normalizedSource.toLowerCase().indexOf(kp.toLowerCase()+' ')===0){matchedPart=kp;var suffix=normalizedSource.slice(kp.length).trim();if(!selectedPart){selectedPart=kp;if(suffix)selectedDetail=suffix;}else{unmatched.push(sourcePart);}break;}
+     }
+     if(!matchedPart)unmatched.push(sourcePart);
+    });
+    if(selectedPart){
+     reTarget.value=selectedPart;
+     reTarget.dispatchEvent(new Event('change',{bubbles:true}));
+     if(selectedPart==='Harness'){var hsm=selectedDetail.match(/^(3 harness|HAR002261|HAR002265|HAR002262)\b\s*(.*)$/i);if(hsm){harnessVariant.value=hsm[1].toUpperCase()==='3 HARNESS'?'3 harness':hsm[1].toUpperCase();selectedDetail=hsm[2];}}
+     var extras=[selectedDetail].concat(unmatched).filter(Boolean);
+     partDetail.value=extras.join('; ');
+    }else{
+     reTarget.value='Other';
+     reTarget.dispatchEvent(new Event('change',{bubbles:true}));
+     partCustom.value=passed.join(', ');
+     partCustom.style.display='block';
+     partCustom.placeholder='已帶入前面 Pass 的零件，可自行修改…';
+    }
+   }
+  }
+  if(item.result==='resistance_test'){row.classList.add('resistanceMode');resistanceName.style.display='block';resistanceResult.style.display='block';resistanceResult.value='ok';resistanceOhms.style.display='none';resistanceOhms.value='';}
+  if(item.result==='check_test'){row.classList.add('checkMode');checkPart.style.display='block';checkName.style.display='block';checkResult.style.display='block';checkResult.value='ok';}
+  // 切換維修動作後，若零件仍選 Harness/Cable，重新顯示對應型號或編號欄位。
+  if(reTarget.value){reTarget.dispatchEvent(new Event('change',{bubbles:true}));}
+ };
+ resistanceResult.onchange=function(){resistanceOhms.style.display=resistanceResult.value==='fail'?'block':'none';if(resistanceResult.value!=='fail')resistanceOhms.value='';};
+ checkPart.onchange=function(){checkHarness.style.setProperty('display',checkPart.value==='Harness'?'block':'none','important');if(checkPart.value!=='Harness')checkHarness.value='';};
+ reTarget.onchange=function(){
+  var chosen=action.value?statusGroups[Number(action.value.split('_')[0])].items[Number(action.value.split('_')[1])]:null;
+  var usesPartFields=chosen&&['replace_part','reassemble_part','assemble_part','handoff_part','assemble_handoff'].indexOf(chosen.result)>=0;
+  if(!usesPartFields){cableInput.style.display='none';harnessVariant.style.setProperty('display','none','important');partCustom.style.display='none';partDetail.style.display='none';reburnWrap.style.display='none';return;}
+  if(chosen&&chosen.result==='assemble_handoff'){partCustom.placeholder='自填零件名稱（可留空）…';}
+  cableInput.style.display=reTarget.value==='Cable'?'block':'none';
+  if(reTarget.value==='Harness'){harnessVariant.style.setProperty('display','block','important');}else{harnessVariant.style.setProperty('display','none','important');}
+  partCustom.style.display=reTarget.value==='Other'?'block':'none';
+  partDetail.style.display=(reTarget.value && reTarget.value!=='Other' && reTarget.value!=='Cable')?'block':'none';
+  if(chosen&&chosen.label==='Need RE to change'){
+   reburnWrap.style.display='inline-flex';
+   var boardParts=['AMD','BMC','SWB','OSFP board','MGMT board','PDB','I/O board'];
+   reburnCheckbox.checked=boardParts.indexOf(reTarget.value)>=0;
+  }else{reburnWrap.style.display='none';reburnCheckbox.checked=false;}
+ };
+ [reTarget,harnessVariant,cableInput,partCustom,partDetail].forEach(function(el){el.addEventListener('change',function(){updateRCVisibility(card);});el.addEventListener('input',function(){updateRCVisibility(card);});});
+ result.onclick=function(){result.dataset.state=result.dataset.state==='pass'?'fail':'pass';result.textContent=result.dataset.state==='pass'?'Pass':'Fail';result.className='resultToggle '+(result.dataset.state==='pass'?'pass':'fail');};
+ 
+ ictTarget.onchange=function(){var isCustom=ictTarget.value==='__custom__';ictCustom.style.display=isCustom?'block':'none';row.classList.toggle('ictCustomMode',isCustom);if(!isCustom)ictCustom.value='';};
+ furtherDebug.onclick=function(){furtherDebug.dataset.state=furtherDebug.dataset.state==='on'?'off':'on';furtherDebug.textContent='Further debug: '+(furtherDebug.dataset.state==='on'?'ON':'OFF');furtherDebug.className='resultToggle furtherDebug '+furtherDebug.dataset.state;};
+ assembleResult.onclick=function(){assembleResult.dataset.state=assembleResult.dataset.state==='pass'?'still_failed':'pass';assembleResult.textContent=assembleResult.dataset.state==='pass'?'Pass':'Still Failed';assembleResult.className='resultToggle assembleResult '+(assembleResult.dataset.state==='pass'?'pass':'fail');};
+ reassembleResult.onclick=function(){reassembleResult.dataset.state=reassembleResult.dataset.state==='pass'?'still_failed':'pass';reassembleResult.textContent=reassembleResult.dataset.state==='pass'?'Pass':'Still Failed';reassembleResult.className='resultToggle reassembleResult '+(reassembleResult.dataset.state==='pass'?'pass':'fail');};
+ replaceResult.onclick=function(){replaceResult.dataset.state=replaceResult.dataset.state==='pass'?'still_failed':'pass';replaceResult.textContent=replaceResult.dataset.state==='pass'?'Pass':'Still Failed';replaceResult.className='resultToggle replaceResult '+(replaceResult.dataset.state==='pass'?'pass':'fail');};
+ row.appendChild(no);row.appendChild(moveControls);row.appendChild(action);row.appendChild(result);row.appendChild(custom);row.appendChild(statusDetail);row.appendChild(reTarget);row.appendChild(harnessVariant);row.appendChild(cableInput);row.appendChild(partCustom);row.appendChild(partDetail);row.appendChild(reburnWrap);row.appendChild(reassembleResult);row.appendChild(replaceResult);row.appendChild(assembleResult);row.appendChild(resistanceName);row.appendChild(resistanceResult);row.appendChild(resistanceOhms);row.appendChild(checkPart);row.appendChild(checkHarness);row.appendChild(checkName);row.appendChild(checkResult);row.appendChild(ictTarget);row.appendChild(ictCustom);row.appendChild(furtherDebug);row.appendChild(remove);
+ card.querySelector('.statusSteps').appendChild(row);renumberSteps(card);if(presetValue){action.value=presetValue;action.dispatchEvent(new Event('change',{bubbles:true}));}
+ return row;
+}
+function flashMoved(row){row.classList.remove('justMoved');void row.offsetWidth;row.classList.add('justMoved');setTimeout(function(){row.classList.remove('justMoved');},500);}
+function renumberSteps(card){
+ var rows=card.querySelectorAll('.stepRow');
+ for(var i=0;i<rows.length;i++){rows[i].querySelector('.stepNo').textContent=(i+1)+'.';var up=rows[i].querySelector('.moveStep[title="上移一步"]'),down=rows[i].querySelector('.moveStep[title="下移一步"]');if(up)up.disabled=i===0;if(down)down.disabled=i===rows.length-1;}
+}
+function updateErrorOptionsForStation(card){
+ var stationSel=card.querySelector('.station');
+ var station=stationSel.value;
+ var errorSelect=card.querySelector('.errorSelect');
+ var errorWrap=errorSelect.parentElement;
+ if(!errorSelect._allErrorGroups){
+  errorSelect._allErrorGroups=Array.from(errorSelect.querySelectorAll('optgroup')).map(function(g){return g.cloneNode(true);});
+ }
+ var previous=errorSelect.selectedOptions[0];
+ var previousGroup=previous && previous.parentElement && previous.parentElement.tagName==='OPTGROUP' ? previous.parentElement.label : '';
+ var placeholder=errorSelect.querySelector('option[value=""]');
+ var custom=errorSelect.querySelector('option[value="__custom"]');
+ errorSelect.replaceChildren();
+ if(placeholder)errorSelect.appendChild(placeholder.cloneNode(true));
+ if(custom)errorSelect.appendChild(custom.cloneNode(true));
+ if(station==='R_JTAG' || station==='R_FT'){
+  errorSelect._allErrorGroups.forEach(function(group){
+   var label=(group.label||'').toLowerCase();
+   if(station==='R_JTAG' ? label==='r_jtag / cvf' : label!=='r_jtag / cvf') errorSelect.appendChild(group.cloneNode(true));
+  });
+  errorWrap.style.display='block'; errorSelect.disabled=false;
+ }else if(station==='__custom'){
+  errorSelect._allErrorGroups.forEach(function(group){errorSelect.appendChild(group.cloneNode(true));});
+  errorWrap.style.display='block'; errorSelect.disabled=false;
+ }else{
+  errorWrap.style.display='none'; errorSelect.disabled=true;
+ }
+ if((station==='R_JTAG' && previousGroup && previousGroup!=='R_JTAG / CVF') || (station==='R_FT' && previousGroup==='R_JTAG / CVF') || !station){
+  errorSelect.value='';
+  card.querySelector('.errorCustom').value='';
+  card.querySelector('.errorCustom').style.display='none';
+  card.querySelector('.errorDetail').textContent='';
+  card.querySelector('.errorDetail').style.display='none';
+ }
+}
+
+function normalizeRepairText(value){
+ var text=String(value||'').trim().replace(/\s+/g,' ');
+ var corrections={swep:'Swap',swpe:'Swap',swapp:'Swap',reburm:'Reburn',reburnn:'Reburn',mgmt:'MGMT',osfp:'OSFP',jtag:'JTAG',dft:'DFT',bmc:'BMC',swb:'SWB',pdb:'PDB',ssd:'SSD',ict:'ICT',ntf:'NTF'};
+ text=text.replace(/\b[A-Za-z]+\b/g,function(word){var fixed=corrections[word.toLowerCase()];return fixed||word;});
+ text=text.replace(/\bpass\b/gi,'Pass').replace(/\bfail\b/gi,'Fail').replace(/\bmissing\b/gi,'Missing');
+ if(text) text=text.charAt(0).toUpperCase()+text.slice(1);
+ return text;
+}
+function addRecord(skipInitialStep){
+ var holder=document.createElement('div');
+ holder.innerHTML=templateHTML;
+ var card=holder.firstElementChild || holder.children[0];
+ card.querySelector('.remove').addEventListener('click',function(){records.removeChild(card);renumber();});
+ var modelSelect=card.querySelector('.modelSelect'),modelCustom=card.querySelector('.modelCustom');
+ function updateModelCustom(){modelCustom.style.display=modelSelect.value==='__custom'?'block':'none';}
+ modelSelect.addEventListener('change',updateModelCustom);
+ updateModelCustom();
+ var station=card.querySelector('.station'),custom=card.querySelector('.stationCustom');
+ var errorSelect=card.querySelector('.errorSelect'),errorCustom=card.querySelector('.errorCustom'),errorAin=card.querySelector('.errorAin'),errorLoadType=card.querySelector('.errorLoadType');
+ function updateErrorDetail(){
+  errorCustom.style.display=errorSelect.value==='__custom'?'block':'none';
+  errorAin.style.display=errorSelect.value==='__swb_leakage'?'block':'none';
+  errorLoadType.style.display=errorSelect.value==='__monitoring_load'?'block':'none';
+  var detail=card.querySelector('.errorDetail');
+  var opt=errorSelect.options[errorSelect.selectedIndex];
+  var full='';
+  if(errorSelect.value==='__swb_leakage') full='a2d_leakage_monitoring-monitor_swb_leak_AIN'+errorAin.value+'-FAIL-MEASUREMENT';
+  else if(errorSelect.value==='__monitoring_load') full='monitoring_with_load-monitoring_'+errorLoadType.value+'_with_load-FAIL-MEASUREMENT;';
+  else if(errorSelect.value && errorSelect.value!=='__custom') full=errorSelect.value;
+  detail.textContent=full;
+  detail.style.display=full?'block':'none';
+ }
+ errorSelect.addEventListener('change',updateErrorDetail);
+ errorAin.addEventListener('change',updateErrorDetail);
+ errorLoadType.addEventListener('change',updateErrorDetail);
+ updateErrorDetail();
+ errorCustom.style.display='none';
+ var rcSelect=card.querySelector('.rcCode'),rcPartFields=card.querySelector('.rcPartFields'),rcPart=card.querySelector('.rcPart'),rcPartCustom=card.querySelector('.rcPartCustom');
+ function updateRCPart(){
+  var show=rcSelect.value==='RC48';
+  rcPartFields.classList.toggle('show',show);
+  if(!show){rcPart.value='';rcPartCustom.value='';}
+  rcPartCustom.style.display=show?'block':'none';
+ }
+ rcSelect.addEventListener('change',updateRCPart);
+ rcPart.addEventListener('change',function(){
+  rcPartCustom.style.display='block';
+  rcPartCustom.placeholder=rcPart.value==='Other'?'輸入 RC48 零件名稱':'補充型號／位置（可留空）';
+ });
+ updateRCPart();
+ station.addEventListener('change',function(){custom.style.display=station.value==='__custom'?'block':'none';updateErrorOptionsForStation(card);});
+ updateErrorOptionsForStation(card);
+ card.querySelector('.addStep').onclick=function(){addStep(card);};
+ records.appendChild(card);if(!skipInitialStep)addStep(card);updateRCVisibility(card);renumber();return card;
+}
+
+function setRC48PartText(card,text){
+ var partSel=card.querySelector('.rcPart'),custom=card.querySelector('.rcPartCustom');
+ var value=(text||'').trim();
+ var opts=Array.from(partSel.options).filter(function(o){return o.value&&o.value!=='Other';}).sort(function(a,b){return b.value.length-a.value.length;});
+ var match=opts.find(function(o){return value===o.value || value.toLowerCase().indexOf((o.value+' ').toLowerCase())===0;});
+ if(match){
+  partSel.value=match.value;
+  custom.value=value.slice(match.value.length).trim();
+ }else{
+  partSel.value='Other';
+  custom.value=value;
+ }
+ partSel.dispatchEvent(new Event('change'));
+}
+
+function renumber(){
+ var cards=records.querySelectorAll('.record');
+ for(var i=0;i<cards.length;i++)cards[i].querySelector('.num').textContent=i+1;
+}
+function normalizeSubBin(value){
+ var v=(value||'').trim();
+ if(!v || /^(?:N\s*\/?\s*A|NOT\s+AVAILABLE|NONE)$/i.test(v)) return 'N/A';
+ return v;
+}
+
+function makeReport(){
+ var cards=records.querySelectorAll('.record'),blocks=[];
+ for(var i=0;i<cards.length;i++){
+  var c=cards[i],modelSel=c.querySelector('.modelSelect'),model=modelSel.value==='__custom'?c.querySelector('.modelCustom').value.trim():modelSel.value,sn=c.querySelector('.sn').value.trim();
+  var stationSel=c.querySelector('.station');
+  var station=stationSel.value==='__custom'?c.querySelector('.stationCustom').value.trim():stationSel.value;
+  var errorSel=c.querySelector('.errorSelect');
+  var error=errorSel.value==='__custom'?c.querySelector('.errorCustom').value.trim():(errorSel.value==='__swb_leakage'?'a2d_leakage_monitoring-monitor_swb_leak_AIN'+c.querySelector('.errorAin').value+'-FAIL-MEASUREMENT':(errorSel.value==='__monitoring_load'?'monitoring_with_load-monitoring_'+c.querySelector('.errorLoadType').value+'_with_load-FAIL-MEASUREMENT;':errorSel.value.trim()));
+  var subbin=c.querySelector('.subbinText').value.trim();
+  if(!subbin || /^(?:N\s*\/?\s*A|NOT\s*AVAILABLE|NONE)$/i.test(subbin.replace(/\s+/g,''))) subbin='N/A';
+  var rcCode=c.querySelector('.rcCode').value;
+  var rcPart=c.querySelector('.rcPart').value;
+  var rcPartCustom=c.querySelector('.rcPartCustom').value.trim();
+  var rcPartName='';
+  if(rcPart==='Other') rcPartName=rcPartCustom;
+  else if(rcPart) {
+   var rcDetail=rcPartCustom;
+   if(rcDetail.toLowerCase().indexOf(rcPart.toLowerCase())===0) rcDetail=rcDetail.slice(rcPart.length).trim();
+   rcPartName=rcPart+(rcDetail?' '+rcDetail:'');
+  } else rcPartName=rcPartCustom;
+  var netName=c.querySelector('.netNameText').value.trim();
+  var stepRows=c.querySelectorAll('.stepRow'),steps=[],hasCheckOut=false;
+  for(var z=0;z<stepRows.length;z++){var zsel=stepRows[z].querySelector('.stepSelect');if(zsel&&zsel.value&&zsel.value!=='custom'){var zids=zsel.value.split('_'),zitem=statusGroups[Number(zids[0])]&&statusGroups[Number(zids[0])].items[Number(zids[1])];if(zitem&&zitem.label==='Check out')hasCheckOut=true;}}
+  if(!hasCheckOut){rcCode='';rcPartName='';}
+  for(var j=0;j<stepRows.length;j++){
+   var row=stepRows[j],sel=row.querySelector('.stepSelect'),step='',item=null;
+   if(sel.value==='custom')step=row.querySelector('.stepCustom').value.trim();
+   else if(sel.value){
+    var ids=sel.value.split('_');item=statusGroups[Number(ids[0])].items[Number(ids[1])];
+    if(item.result==='custom_text'){var detail=row.querySelector('.stepCustom').value.trim();step=item.label+(detail?' - '+detail:'');}
+    else if(item.result==='ict_handoff'){var ict=row.querySelector('.ictTarget').value==='__custom__'?row.querySelector('.ictCustom').value.trim():row.querySelector('.ictTarget').value;var debugOn=row.querySelector('.furtherDebug').dataset.state==='on';step='Need RE do '+ict+' ICT'+(debugOn?' or need further debug':'');}
+    else if(item.result===true)step=item.label+(item.label==='Retest JTAG'||item.label==='Reburn JTAG'||item.label==='Retest DFT'?(row.querySelector('.statusDetail').value.trim()?' '+row.querySelector('.statusDetail').value.trim():''):'')+(item.label==='ICT'&&(row.querySelector('.ictTarget').value==='__custom__'?row.querySelector('.ictCustom').value.trim():row.querySelector('.ictTarget').value)?' '+(row.querySelector('.ictTarget').value==='__custom__'?row.querySelector('.ictCustom').value.trim():row.querySelector('.ictTarget').value):'')+' '+(row.querySelector('.resultToggle').dataset.state==='pass'?'passed':'failed');
+    else if(item.result==='resistance_test'){
+     var testName=row.querySelector('.resistanceName').value.trim();
+     var testResult=row.querySelector('.resistanceToggle').value;
+     var ohms=row.querySelector('.resistanceOhms').value.trim();
+     step=(testName)?'Test '+testName+' resistance '+(testResult==='open'?'Open':(testResult==='ok'?'OK':'Fail'+(ohms?' ('+ohms+' Ω)':''))):'';
+    }else if(item.result==='check_test'){
+     var checkPartValue=row.querySelector('.checkPart').value;
+     var checkDetail=row.querySelector('.checkName').value.trim();
+     var checkHarnessValue=row.querySelector('.checkHarness').value;var checkText=checkPartValue==='Other'?checkDetail:[checkPartValue==='Harness'?(checkHarnessValue||'Harness'):checkPartValue,checkDetail].filter(Boolean).join(' ');
+     var checkState=row.querySelector('.checkResult').value;
+     step=checkText?'Check '+checkText+' '+(checkState==='missing'?'Missing':(checkState==='ok'?'OK':'Fail')):'';
+    }else if(item.result==='assemble_handoff'){
+     var assembleTarget=row.querySelector('.reTarget').value;
+     var assembleCustom=row.querySelector('.partCustom').value.trim();
+     var assembleDetail=row.querySelector('.partDetail').value.trim();
+     var assembleCable=row.querySelector('.cableCustom').value.trim();
+     var assemblePart=assembleTarget==='Other'?assembleCustom:(assembleTarget==='Cable'?('Cable'+(assembleCable?' '+assembleCable:'')):(assembleTarget==='Harness'?((row.querySelector('.harnessVariant').value==='3 harness'?'3 harness':'harness'+(row.querySelector('.harnessVariant').value?' '+row.querySelector('.harnessVariant').value:''))+(assembleDetail?' '+assembleDetail:'')):(assembleTarget+(assembleDetail?' '+assembleDetail:''))));
+     step=assemblePart?'Need RE to assemble '+assemblePart:'';
+    }else if(item.result==='assemble_part'){
+     var assembleTargetValue=row.querySelector('.reTarget').value;
+     var assemblePartDetail=row.querySelector('.partDetail').value.trim();
+     var assembleCableNo=row.querySelector('.cableCustom').value.trim();
+     var assembleHarnessType=row.querySelector('.harnessVariant').value;
+     var assembleOther=row.querySelector('.partCustom').value.trim();
+     var assembleText=assembleTargetValue==='Cable'?'Cable'+(assembleCableNo?' '+assembleCableNo:''):
+      assembleTargetValue==='Harness'?(assembleHarnessType==='3 harness'?'3 harness':'harness'+(assembleHarnessType?' '+assembleHarnessType:''))+(assemblePartDetail?' '+assemblePartDetail:''):
+      assembleTargetValue==='Other'?assembleOther:assembleTargetValue+(assemblePartDetail?' '+assemblePartDetail:'');
+     step=assembleText?'Assemble '+assembleText+' - '+(row.querySelector('.assembleResult').dataset.state==='pass'?'Pass':'Still Failed'):'';
+    }else if(item.result==='reassemble_part'){ 
+     var reTargetValue=row.querySelector('.reTarget').value;
+     if(reTargetValue==='Cable'){
+      var cableNo=row.querySelector('.cableCustom').value.trim();
+      step='Reassemble cable'+(cableNo?' '+cableNo:'')+' - '+(row.querySelector('.reassembleResult').dataset.state==='pass'?'Pass':'Still Failed');
+     }else if(reTargetValue==='Harness'){
+      var harnessDetail=row.querySelector('.partDetail').value.trim();var harnessType=row.querySelector('.harnessVariant').value;
+      step='Reassemble '+(harnessType==='3 harness'?'3 harness':'harness'+(harnessType?' '+harnessType:''))+(harnessDetail?' '+harnessDetail:'')+' - '+(row.querySelector('.reassembleResult').dataset.state==='pass'?'Pass':'Still Failed');
+     }else if(reTargetValue==='Other'){
+      var otherPart=row.querySelector('.partCustom').value.trim();
+      step=otherPart?'Reassemble '+otherPart+' - '+(row.querySelector('.reassembleResult').dataset.state==='pass'?'Pass':'Still Failed'):'';
+     }else if(reTargetValue){
+      var reDetail=row.querySelector('.partDetail').value.trim();
+      step='Reassemble '+reTargetValue+(reDetail?' '+reDetail:'')+' - '+(row.querySelector('.reassembleResult').dataset.state==='pass'?'Pass':'Still Failed');
+     }
+    }else if(item.result==='replace_part'||item.result==='handoff_part'){
+     var target=row.querySelector('.reTarget').value;
+     var replaceSuffix=item.result==='replace_part'?' - '+(row.querySelector('.replaceResult').dataset.state==='pass'?'Pass':'Still Failed'):'';
+     if(target==='Harness'){
+      var hType=row.querySelector('.harnessVariant').value;var hDetail=row.querySelector('.partDetail').value.trim();step=item.label+' '+(hType==='3 harness'?'3 harness':'harness'+(hType?' '+hType:''))+(hDetail?' '+hDetail:'')+replaceSuffix+(item.label==='Need RE to change'&&row.querySelector('.reburnJtagCheckbox').checked?' and reburn JTAG':'');
+     }else if(target==='Cable'){
+      var cable=row.querySelector('.cableCustom').value.trim();
+      step=item.label+' cable'+(cable?' '+cable:'')+replaceSuffix+(item.label==='Need RE to change'&&row.querySelector('.reburnJtagCheckbox').checked?' and reburn JTAG':'');
+     }else if(target==='Other'){
+      var part=row.querySelector('.partCustom').value.trim();
+      step=part?item.label+' '+part+replaceSuffix+(item.label==='Need RE to change'&&row.querySelector('.reburnJtagCheckbox').checked?' and reburn JTAG':''):'';
+     }else if(target){var detail=row.querySelector('.partDetail').value.trim();step=item.label+' '+target+(detail?' '+detail:'')+replaceSuffix+(item.label==='Need RE to change'&&row.querySelector('.reburnJtagCheckbox').checked?' and reburn JTAG':'');}
+    }else step=item.label+(item.defaultText?' '+item.defaultText:'');
+   }
+   if(step){step=normalizeRepairText(step);steps.push(step);}
+  }
+  if(!model&&!sn&&!error&&!steps.length&&!subbin&&!netName&&!rcCode&&!rcPartName)continue;
+  var lines=[];
+  if(model)lines.push(model);
+  if(sn)lines.push('SN: '+sn);
+  if(station)lines.push('Station: '+station);
+  if(error)lines.push('Error Code: '+error);
+  lines.push('Status:\nSUB-BIN: '+subbin+(steps.length?'\n'+steps.map(function(x,i){return (i+1)+'. '+x;}).join('\n'):''));
+  if(netName)lines.push('NET NAME: '+netName);
+  if(rcCode)lines.push(rcCode+(rcCode==='RC48'&&rcPartName?' — '+rcPartName:''));
+  blocks.push(lines.join('\n'));
+ }
+ document.getElementById('output').value=blocks.join('\n\n');
+ document.getElementById('count').textContent=blocks.length+' 筆';
+}
+document.getElementById('add').onclick=addRecord;
+var copyNoticeTimer;
+async function copyGeneratedReport(){
+ var out=document.getElementById('output'),notice=document.getElementById('copyNotice');
+ if(!out.value.trim()){notice.textContent='報告內容是空的，沒有可複製的文字。';notice.classList.add('show');return false;}
+ var copied=false;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(out.value);copied=true;}}catch(e){}
+ if(!copied){
+  try{out.focus();out.select();out.setSelectionRange(0,out.value.length);copied=document.execCommand('copy');}catch(e){}
+ }
+ notice.textContent=copied?'✓ 報告已產生，並已自動複製到剪貼簿！可以直接貼到聊天群。':'報告已產生，但瀏覽器未允許自動複製。請點「複製全部」或長按輸出框複製。';
+ notice.classList.add('show');
+ if(copyNoticeTimer)clearTimeout(copyNoticeTimer);
+ copyNoticeTimer=setTimeout(function(){notice.classList.remove('show');},6500);
+ return copied;
+}
+document.getElementById('generate').onclick=async function(){try{var problems=validateRecords();if(problems.length){alert('產生前檢查發現以下欄位需要確認：\n\n'+problems.slice(0,18).join('\n')+(problems.length>18?'\n…另有 '+(problems.length-18)+' 項':'')+'\n\n請修正後再產生報告。');return;}makeReport();saveDraftNow();await copyGeneratedReport();}catch(e){var out=document.getElementById('output');out.value='產生失敗：'+(e&&e.message?e.message:String(e));document.getElementById('count').textContent='請回報此錯誤';}};
+document.getElementById('copy').onclick=async function(){
+ var out=document.getElementById('output');
+ if(!out.value)return;
+ var btn=document.getElementById('copy'),copied=false;
+ try{
+  if(navigator.clipboard && navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(out.value);
+   copied=true;
+  }
+ }catch(e){}
+ if(!copied){
+  out.focus();out.select();
+  try{copied=document.execCommand('copy');}catch(e){}
+ }
+ if(copied){btn.textContent='已複製純文字！';window.setTimeout(function(){btn.textContent='複製全部';},1500);}
+ else{btn.textContent='請長按輸出框複製';}
+};
+
+document.getElementById('dailyReport').onclick=function(){
+ var out=document.getElementById('output');
+ var raw=out.value.trim();
+ if(!raw){alert('請先貼上整日的報告');return;}
+ var blocks=raw.split(/\n\s*\n+/).map(function(b){return b.trim();}).filter(Boolean);
+ var formatted=[];
+ blocks.forEach(function(block){
+  var lines=block.split(/\r?\n/).filter(function(line){
+   return !/^\s*(?:RC\s*:\s*)?RC(?:35|56|48)(?:\s*[—-].*)?\s*$/i.test(line);
+  });
+  // Keep only actual repair records. Date headings, notes, and other text are discarded.
+  if(!lines.some(function(line){return /^\s*SN\s*[:：]/i.test(line);})) return;
+  // Remove an existing (n) heading wherever it appears at the start of the block.
+  while(lines.length && /^\s*\(\d+\)\s*$/.test(lines[0])) lines.shift();
+  if(!lines.length) return;
+  lines[0]=lines[0].replace(/^\s*\(\d+\)\s*/, '');
+  var statusIndex=lines.findIndex(function(line){return /^\s*Status\s*[:：]/i.test(line);});
+  var subbinIndex=lines.findIndex(function(line){return /^\s*SUB\s*[-_ ]?\s*BIN\s*[:：]/i.test(line);});
+  if(subbinIndex>=0){
+   var existing=lines[subbinIndex].replace(/^\s*SUB\s*[-_ ]?\s*BIN\s*[:：]\s*/i,'');
+   lines[subbinIndex]='SUB-BIN: '+normalizeSubBin(existing);
+  }else if(statusIndex>=0){
+   lines.splice(statusIndex+1,0,'SUB-BIN: N/A');
+  }else{
+   var firstStep=lines.findIndex(function(line){return /^\s*\d+\s*[.)]/.test(line);});
+   lines.splice(firstStep>=0?firstStep:lines.length,0,'Status:','SUB-BIN: N/A');
+  }
+  var hasModelTop=/^\s*(?:GAUR|BISON)\s*[:：]/i.test(lines[0]);
+  if(hasModelTop){
+   lines[0]=lines[0].replace(/^\s*(GAUR|BISON)\s*[:：]\s*/i,function(_,p){return p.toUpperCase()+':';});
+   formatted.push('('+(formatted.length+1)+')'+lines.join('\n'));
+  }else{
+   formatted.push('('+(formatted.length+1)+')\n'+lines.join('\n'));
+  }
+ });
+ out.value=formatted.join('\n\n');
+ document.getElementById('count').textContent=formatted.length+' 筆一日報告';
+};
+
+document.getElementById('clear').onclick=function(){
+ try{localStorage.removeItem('gaur-bison-v1-draft');}catch(e){}
+ if(window.__idbDraftDel)window.__idbDraftDel();
+ var out=document.getElementById('output');
+ out.value='';
+ document.getElementById('count').textContent='';
+};
+
+document.getElementById('parseOutput').onclick=function(){window.__backfilling=true;try{parseOutputInner();}finally{window.__backfilling=false;}};
+function parseOutputInner(){
+ var text=document.getElementById('output').value.trim();
+ if(!text){alert('輸出欄目前是空的');return;}
+ var chunks=text.split(/\n\s*\n+/).map(function(x){return x.trim();}).filter(Boolean);
+ records.innerHTML='';
+ chunks.forEach(function(block){
+  var c=addRecord(true);
+  var lines=block.split(/\r?\n/), statusLines=[];
+  var inStatus=false,pendingRC=null;
+  c.querySelector('.subbinText').value='N/A';
+  lines.forEach(function(line){
+   var cleanLine=line.trim();
+   if(!cleanLine)return;
+   // Detect top model line: e.g. (10)GAUR:SA004350 or GAUR:SA004350 or BISON:SA007010
+   var modelLine=cleanLine.replace(/^\(\d+\)\s*/,'');
+   var mm=modelLine.match(/^(GAUR|BISON)\s*[:：]\s*(.+)$/i);
+   if(mm){
+    inStatus=false;
+    var normModel=mm[1].toUpperCase()+':'+mm[2].trim();
+    var msel=c.querySelector('.modelSelect');
+    var mOpt=Array.from(msel.options).find(function(o){return o.value.toUpperCase()===normModel.toUpperCase();});
+    if(mOpt){msel.value=mOpt.value;}
+    else{msel.value='__custom';c.querySelector('.modelCustom').style.display='block';c.querySelector('.modelCustom').value=normModel;}
+    msel.dispatchEvent(new Event('change'));
+    return;
+   }
+   // Repair steps may appear after SUB-BIN or other metadata fields.
+   var stepMatch=line.match(/^\s*\d+\s*[.)]\s*(.*)$/);
+   if(stepMatch && stepMatch[1].trim()){
+    statusLines.push(stepMatch[1].trim());
+    return;
+   }
+   var m=line.match(/^\s*(SN|Station|Error Code|NET\s*NAME|SUB\s*[-_ ]?\s*BIN)\s*[:：]\s*(.*)$/i);
+   if(m){
+    inStatus=false;
+    var key=m[1].toUpperCase().replace(/\s+/g,' ').replace(/[_ ]/g,'').replace('SUB-BIN','SUBBIN'),val=m[2].trim();
+    if(key==='SUBBIN' && /^(?:N\s*\/?\s*A|NOT\s+AVAILABLE|NONE)$/i.test(val.replace(/\s+/g,''))) val='N/A';
+    if(key==='SN') c.querySelector('.sn').value=val;
+    else if(key==='STATION'){
+     var sel=c.querySelector('.station');
+     var stationMap={'JTAG':'R_JTAG','FT':'R_FT','R_JTAG':'R_JTAG','R_FT':'R_FT'};
+     var mapped=stationMap[val.toUpperCase()]||val;
+     if(Array.from(sel.options).some(function(o){return o.value===mapped;})) sel.value=mapped;
+     else {sel.value='__custom';c.querySelector('.stationCustom').style.display='block';c.querySelector('.stationCustom').value=val;}
+     sel.dispatchEvent(new Event('change'));
+    }else if(key==='ERRORCODE'){
+     var es=c.querySelector('.errorSelect');
+     var match=Array.from(es.options).find(function(o){return o.value===val || o.value.replace(/\s+/g,' ')===val.replace(/\s+/g,' ');});
+     if(match) es.value=match.value;
+     else {es.value='__custom';c.querySelector('.errorCustom').style.display='block';c.querySelector('.errorCustom').value=val;}
+     es.dispatchEvent(new Event('change'));
+    }else if(key==='NETNAME') c.querySelector('.netNameText').value=val;
+    else if(key==='SUBBIN') c.querySelector('.subbinText').value=normalizeSubBin(val);
+    else if(key==='RC'){
+     var rcVal=val.trim().match(/^(RC(?:35|56|48))(?:\s*[—-]\s*(.*))?$/);
+     if(rcVal){c.querySelector('.rcCode').value=rcVal[1];if(rcVal[1]==='RC48'&&rcVal[2])setRC48PartText(c,rcVal[2]);c.querySelector('.rcCode').dispatchEvent(new Event('change'));}
+    }
+   }else if(/^RC(?:35|56|48)(?:\s*[—-]\s*(.*))?$/.test(cleanLine)){
+    var rcMatch=cleanLine.match(/^(RC(?:35|56|48))(?:\s*[—-]\s*(.*))?$/);
+    pendingRC={code:rcMatch[1],part:rcMatch[2]||''};
+    inStatus=false;
+   }
+   else if(/^Status\s*[:：]\s*$/i.test(cleanLine)) inStatus=true;
+   else if(inStatus && cleanLine) statusLines.push(cleanLine.replace(/^\s*\d+[.)]\s*/, '').trim());
+  });
+  statusLines.forEach(function(st,idx){
+   var row=idx===0?c.querySelector('.stepRow'):null;
+   if(!row){addStep(c);row=c.querySelectorAll('.stepRow')[c.querySelectorAll('.stepRow').length-1];}
+   var sel=row.querySelector('.stepSelect'), low=st.toLowerCase(), matched=false;
+   function choose(label){
+    for(var gi=0;gi<statusGroups.length;gi++)for(var ii=0;ii<statusGroups[gi].items.length;ii++)if(statusGroups[gi].items[ii].label===label){sel.value=gi+'_'+ii;sel.dispatchEvent(new Event('change',{bubbles:true}));return true;}
+    return false;
+   }
+   function setTarget(target){
+    var rt=row.querySelector('.reTarget');
+    var normalized=String(target||'').trim();
+    var harnessMatch=normalized.match(/^(?:3\s+harness|harness(?:\s+(HAR\d+))?)(?:\s+(.*))?$/i);
+    if(harnessMatch){
+     rt.value='Harness';rt.dispatchEvent(new Event('change',{bubbles:true}));
+     var hv=row.querySelector('.harnessVariant');
+     var code=(harnessMatch[1]||'').toUpperCase();
+     if(/^HAR\d+$/.test(code)&&Array.from(hv.options).some(function(o){return o.value===code;}))hv.value=code;
+     else if(/^3\s+harness\b/i.test(normalized))hv.value='3 harness';
+     var tail=harnessMatch[2]||'';
+     if(tail)row.querySelector('.partDetail').value=tail;
+     return true;
+    }
+    var knownOpts=Array.from(rt.options).filter(function(o){return o.value&&['Other','Harness','Cable'].indexOf(o.value)<0;}).sort(function(a,b){return b.value.length-a.value.length;});
+    var prefixOpt=knownOpts.find(function(o){var lo=normalized.toLowerCase(),ov=o.value.toLowerCase();return lo===ov||lo.indexOf(ov+' ')===0;});
+    if(prefixOpt){rt.value=prefixOpt.value;rt.dispatchEvent(new Event('change',{bubbles:true}));var tailTxt=normalized.slice(prefixOpt.value.length).trim();if(tailTxt)row.querySelector('.partDetail').value=tailTxt;return true;}
+    var found=Array.from(rt.options).find(function(o){return o.value.toLowerCase()===normalized.toLowerCase();});
+    if(found){rt.value=found.value;rt.dispatchEvent(new Event('change',{bubbles:true}));return true;}
+    rt.value='Other';rt.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.partCustom').value=normalized;return false;
+   }
+   function setPartTarget(t){var cm=String(t||'').trim().match(/^cable(?:\s+(.*))?$/i);if(cm){setTarget('Cable');row.querySelector('.cableCustom').value=cm[1]||'';return true;}return setTarget(t);}
+   var m;
+   // Common pass/fail test actions.
+   if((m=st.match(/^Check\s+(.+?)\s+(OK|Fail|Missing)(?:\s+.*)?$/i))){
+    choose('Check');var checkRaw=m[1].trim(),cp=row.querySelector('.checkPart'),cpMatch=Array.from(cp.options).find(function(o){return o.value&&o.value!=='Other'&&checkRaw.toLowerCase().startsWith(o.value.toLowerCase()+' ');});if(cpMatch){cp.value=cpMatch.value;var checkTail=checkRaw.slice(cpMatch.value.length).trim();if(cp.value==='Harness'){var hm=checkTail.match(/^(3 harness|HAR002261|HAR002265|HAR002262)\b\s*(.*)$/i);if(hm){cp.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.checkHarness').value=hm[1].toUpperCase()==='3 HARNESS'?'3 harness':hm[1].toUpperCase();checkTail=hm[2]||'';}}row.querySelector('.checkName').value=checkTail;}else{cp.value='Other';row.querySelector('.checkName').value=checkRaw;}cp.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.checkResult').value=m[2].toLowerCase();matched=true;
+   }else if((m=st.match(/^Test\s+(.+?)\s+resistance\s+(OK|Fail|Open)(?:\s*\((.*?)\s*Ω?\))?$/i))){
+    choose('Test resistance');row.querySelector('.resistanceName').value=m[1].trim();row.querySelector('.resistanceResult').value=m[2].toLowerCase();if(m[2].toLowerCase()==='fail'&&m[3]){row.querySelector('.resistanceOhms').style.display='block';row.querySelector('.resistanceOhms').value=m[3].replace(/\s*Ω$/,'').trim();}matched=true;
+   }else if((m=st.match(/^Need RE to assemble\s+(.+)$/i))){choose('Need RE to assemble');setPartTarget(m[1].trim());matched=true;
+   }else if((m=st.match(/^Need RE to (change|rework)\s+(.+?)(?:\s+and\s+reburn\s+JTAG)?$/i))){choose(m[1].toLowerCase()==='change'?'Need RE to change':'Need RE to rework');setPartTarget(m[2].trim());if(m[1].toLowerCase()==='change'){var rbj=row.querySelector('.reburnJtagCheckbox');rbj.checked=/\s+and\s+reburn\s+JTAG$/i.test(st);row.querySelector('.reburnJtagOption').style.display='inline-flex';}matched=true;
+   }else if((m=st.match(/^(Reassemble|Assemble|Replace)\s+(.+?)(?:\s+-\s*(Pass|Still Failed))?$/i))){
+    var pLabel=m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase();
+    choose(pLabel);setPartTarget(m[2].trim());
+    var pCls=pLabel==='Replace'?'replaceResult':(pLabel==='Assemble'?'assembleResult':'reassembleResult');
+    if(m[3]){var pBtn=row.querySelector('.'+pCls),pPass=m[3].toLowerCase()==='pass';pBtn.dataset.state=pPass?'pass':'still_failed';pBtn.textContent=pPass?'Pass':'Still Failed';pBtn.className='resultToggle '+pCls+' '+(pPass?'pass':'fail');}
+    matched=true;
+   }else if((m=st.match(/^(Retest JTAG|Reburn JTAG|Retest DFT|ICT)\s+(?:still\s+)?(?:power on\s+)?(pass(?:ed)?|fail(?:ed)?)$/i))){var lab1=/^ict$/i.test(m[1])?'ICT':(/^retest\s+jtag$/i.test(m[1])?'Retest JTAG':(/^retest/i.test(m[1])?'Retest DFT':'Reburn JTAG'));choose(lab1);var tog=row.querySelector('.resultToggle');var isPass=/^pass/i.test(m[2]);tog.dataset.state=isPass?'pass':'fail';tog.textContent=isPass?'Pass':'Fail';tog.className='resultToggle '+(isPass?'pass':'fail');matched=true;
+   }else if((m=st.match(/^(Retest JTAG|Reburn JTAG|Retest DFT|ICT)\s*(.+?)\s+(pass(?:ed)?|fail(?:ed)?)$/i))){
+    var lab2=/^ict$/i.test(m[1])?'ICT':(/^retest\s+jtag$/i.test(m[1])?'Retest JTAG':(/^retest/i.test(m[1])?'Retest DFT':'Reburn JTAG'));choose(lab2);var det2=m[2].trim();
+    if(lab2==='ICT'){var is2=row.querySelector('.ictTarget');var bo=Array.from(is2.options).find(function(o){return o.value&&o.value!=='__custom__'&&o.value.toLowerCase()===det2.toLowerCase();});if(bo){is2.value=bo.value;}else{is2.value='__custom__';is2.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.ictCustom').value=det2;}}
+    else row.querySelector('.statusDetail').value=det2;
+    var tog2=row.querySelector('.resultToggle'),ps2=/^pass/i.test(m[3]);tog2.dataset.state=ps2?'pass':'fail';tog2.textContent=ps2?'Pass':'Fail';tog2.className='resultToggle '+(ps2?'pass':'fail');matched=true;
+   }else if((m=st.match(/^Reassembly\s+(.+?)\s+(?:still\s+)?fail(?:ed)?$/i))){choose('Reassemble');setTarget(m[1].trim());matched=true;
+   }else if(/^(NTF|Need further debug|Check\s*out)$/i.test(st)){var fixedLab=/^check\s*out$/i.test(st)?'Check out':(/^ntf$/i.test(st)?'NTF':'Need further debug');choose(fixedLab);matched=true;
+   }else if((m=st.match(/^Need RE do\s+(.+?)\s+ICT(?:\s+or need further debug)?$/i))){choose('Need RE do ICT');var ictSel=row.querySelector('.ictTarget'),ictVal=m[1].trim();if(Array.from(ictSel.options).some(function(o){return o.value===ictVal;}))ictSel.value=ictVal;else{ictSel.value='__custom__';row.querySelector('.ictCustom').style.display='block';row.querySelector('.ictCustom').value=ictVal;}if(/or need further debug/i.test(st)){var fd=row.querySelector('.furtherDebug');fd.dataset.state='on';fd.textContent='Further debug: ON';}matched=true;
+   }
+   if(!matched){sel.value='custom';sel.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.stepCustom').value=st;}
+  });
+  if(pendingRC){var rcSel=c.querySelector('.rcCode');rcSel.value=pendingRC.code;rcSel.dispatchEvent(new Event('change'));if(pendingRC.code==='RC48'&&pendingRC.part)setRC48PartText(c,pendingRC.part);}
+ });
+ renumber();
+ document.getElementById('count').textContent=chunks.length+' 筆已回填';
+}
+
+
+// V88 pre-generation validation: only validate records that contain any user data.
+function validateRecords(){
+ var issues=[];var cards=records.querySelectorAll('.record');
+ cards.forEach(function(c,i){
+  var modelSel=c.querySelector('.modelSelect'),model=modelSel.value==='__custom'?c.querySelector('.modelCustom').value.trim():modelSel.value;
+  var sn=c.querySelector('.sn').value.trim(),station=c.querySelector('.station').value,errorSel=c.querySelector('.errorSelect'),error=errorSel.value==='__custom'?c.querySelector('.errorCustom').value.trim():errorSel.value;
+  var rows=c.querySelectorAll('.stepRow');
+  var hasAny=!!(model||sn||c.querySelector('.stationCustom').value.trim()||station!=='R_JTAG'||error||c.querySelector('.netNameText').value.trim()||c.querySelector('.subbinText').value.trim()||Array.from(rows).some(function(r){return r.querySelector('.stepSelect').value;}));
+  if(!hasAny)return;
+  var n=i+1;
+  if(!model)issues.push('資料 '+n+'：缺少型號（GAUR / BISON）');
+  if(!sn)issues.push('資料 '+n+'：缺少 SN');
+  if(!station)issues.push('資料 '+n+'：缺少 Station');
+  if(!error)issues.push('資料 '+n+'：缺少 Error Code');
+  var filled=Array.from(rows).filter(function(r){return !!r.querySelector('.stepSelect').value;});
+  if(!filled.length)issues.push('資料 '+n+'：至少新增一個 Status');
+  filled.forEach(function(r){
+   var v=r.querySelector('.stepSelect').value;if(v==='custom'){if(!r.querySelector('.stepCustom').value.trim())issues.push('資料 '+n+'：自訂 Status 尚未填寫');return;}
+   var p=v.split('_'),it=statusGroups[+p[0]]&&statusGroups[+p[0]].items[+p[1]];if(!it)return;
+   if(['replace_part','reassemble_part','assemble_part','handoff_part','assemble_handoff'].indexOf(it.result)>=0){
+    var target=r.querySelector('.reTarget').value;
+    if(!target)issues.push('資料 '+n+'：'+it.label+' 尚未選擇零件');
+    else if(target==='Other'&&!r.querySelector('.partCustom').value.trim())issues.push('資料 '+n+'：'+it.label+' 的自訂零件名稱未填');
+    else if(target==='Harness'&&!r.querySelector('.harnessVariant').value)issues.push('資料 '+n+'：Harness 尚未選擇型號');
+   }
+   if(it.result==='check_test'&&!r.querySelector('.checkPart').value)issues.push('資料 '+n+'：Check 尚未選擇零件');else if(it.result==='check_test'&&r.querySelector('.checkPart').value==='Harness'&&!r.querySelector('.checkHarness').value)issues.push('資料 '+n+'：Check 的 Harness 尚未選擇型號');
+   if(it.result==='resistance_test'&&!r.querySelector('.resistanceName').value.trim())issues.push('資料 '+n+'：Test resistance 尚未填測試項目');
+   if(it.result==='ict_handoff'||it.label==='ICT'){var ictSel=r.querySelector('.ictTarget');if(!ictSel.value)issues.push('資料 '+n+'：'+it.label+' 尚未選擇 Board');else if(ictSel.value==='__custom__'&&!r.querySelector('.ictCustom').value.trim())issues.push('資料 '+n+'：'+it.label+' 選擇自填入後尚未輸入 Board 名稱');}
+  });
+ });
+ return issues;
+}
+var DRAFT_KEY='gaur-bison-v1-draft';
+var draftTimer=null,restoringDraft=false,cachedIdbDraft='';
+(function initIdbDraft(){
+ if(!window.indexedDB)return;
+ function openDb(cb){
+  try{
+   var req=indexedDB.open('gaur-bison-draft-db',1);
+   req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains('kv'))req.result.createObjectStore('kv');};
+   req.onsuccess=function(){cb(req.result);};
+  }catch(e){}
+ }
+ window.__idbDraftSet=function(val){openDb(function(db){try{var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(val,'draft');}catch(e){}});};
+ window.__idbDraftDel=function(){cachedIdbDraft='';openDb(function(db){try{var tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete('draft');}catch(e){}});};
+ openDb(function(db){
+  try{
+   var tx=db.transaction('kv','readonly'),g=tx.objectStore('kv').get('draft');
+   g.onsuccess=function(){if(g.result){cachedIdbDraft=String(g.result);updateDraftButton();}};
+  }catch(e){}
+ });
+})();
+function getSavedDraft(){
+ var ls='';try{ls=localStorage.getItem(DRAFT_KEY)||'';}catch(e){}
+ return ls||cachedIdbDraft||'';
+}
+function saveDraftNow(){
+ if(restoringDraft)return;
+ var out=document.getElementById('output'),count=document.getElementById('count'),oldOut=out.value,oldCount=count.textContent;
+ try{
+  makeReport();var snapshot=out.value;
+  if(snapshot.trim()){
+   try{localStorage.setItem(DRAFT_KEY,snapshot);}catch(e){}
+   cachedIdbDraft=snapshot;
+   if(window.__idbDraftSet)window.__idbDraftSet(snapshot);
+  }else{
+   try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+   if(window.__idbDraftDel)window.__idbDraftDel();
+  }
+ }catch(e){}finally{out.value=oldOut;count.textContent=oldCount;}
+ updateDraftButton();
+}
+function scheduleDraftSave(){if(restoringDraft)return;clearTimeout(draftTimer);draftTimer=setTimeout(saveDraftNow,300);}
+function updateDraftButton(){var b=document.getElementById('restoreDraft');if(b)b.style.display=getSavedDraft()?'inline-block':'none';}
+(function setupDraft(){
+ var actions=document.querySelector('.actions');
+ var restore=document.createElement('button');restore.type='button';restore.id='restoreDraft';restore.className='secondary';restore.textContent='恢復自動暫存';restore.style.display='none';
+ var note=document.createElement('span');note.className='autoSaveNote';note.textContent='輸入內容會自動暫存（建議在系統瀏覽器開啟）';
+ actions.appendChild(restore);actions.appendChild(note);
+ restore.onclick=function(){
+  var snapshot=getSavedDraft();if(!snapshot)return;
+  if(!confirm('要恢復上次自動暫存的維修紀錄嗎？目前畫面中的資料會被取代。'))return;
+  restoringDraft=true;
+  var out=document.getElementById('output');out.value=snapshot;
+  document.getElementById('parseOutput').click();
+  out.value='';document.getElementById('count').textContent='已恢復暫存';
+  restoringDraft=false;restore.style.display='none';
+ };
+ records.addEventListener('input',scheduleDraftSave);
+ records.addEventListener('change',scheduleDraftSave);
+ window.addEventListener('beforeunload',saveDraftNow);
+ window.addEventListener('pagehide',saveDraftNow);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveDraftNow();});
+ // Detect WeChat built-in browser and show helpful reminder banner
+ if(/MicroMessenger/i.test(navigator.userAgent||'')){
+  var wb=document.getElementById('wechatBanner');if(wb)wb.style.display='block';
+  var wbc=document.getElementById('wechatBannerClose');if(wbc)wbc.onclick=function(){wb.style.display='none';};
+ }
+ updateDraftButton();
+})();
+
+addRecord();
+
+</script>
+<footer style="text-align:center;color:#8a929d;font-size:11px;padding:18px 0 8px">
+ <div class="versionInfo">
+  <span>GAUR / BISON SN Report Generator · V1 · Created by Alex Sun</span>
+  <details class="changelog">
+   <summary>改版資訊</summary>
+   <div class="changelogPanel">
+     <strong>V1</strong><br>全新 GAUR / BISON 維修報告工具：最上方新增型號選單（GAUR 7 款／BISON 6 款），報告與一日報告輸出自動帶入 <code>(n)GAUR:SA004350</code> 格式並支援完整回填；Station 改為 <code>R_JTAG</code>／<code>R_FT</code> 並內建完整 GAUR / BISON Error Code 與常用 SUB-BIN 清單；新增 Retest JTAG 步驟；強化微信與大陸 Android 手機相容性（原生 <code>&lt;label&gt;</code> 觸發選檔／拍照、<code>visibilitychange</code>／<code>pagehide</code>＋<code>IndexedDB</code> 雙重自動暫存、微信瀏覽器提示）；完整整合 V133 防手機閃退與 LCD 去網格白底化 OCR 引擎。
+   </div>
+  </details>
+ </div>
+</footer>
+<script>
+(function(){
+ const root=document.documentElement;
+ let theme=localStorage.getItem('salamandra-theme')||'light';
+ let scale=parseFloat(localStorage.getItem('salamandra-font-scale')||'1');
+ function apply(){root.classList.toggle('dark',theme==='dark');root.style.setProperty('--ui-scale',String(scale));
+  const b=document.getElementById('themeToggle');if(b)b.textContent=theme==='dark'?'☀️ 淺色':'🌙 深色';}
+ document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('themeToggle').addEventListener('click',function(){theme=theme==='dark'?'light':'dark';localStorage.setItem('salamandra-theme',theme);apply();});
+  document.getElementById('fontDown').addEventListener('click',function(){scale=Math.max(.85,Math.round((scale-.1)*100)/100);localStorage.setItem('salamandra-font-scale',scale);apply();});
+  document.getElementById('fontUp').addEventListener('click',function(){scale=Math.min(1.5,Math.round((scale+.1)*100)/100);localStorage.setItem('salamandra-font-scale',scale);apply();});
+  document.getElementById('fontReset').addEventListener('click',function(){scale=1;localStorage.setItem('salamandra-font-scale',scale);apply();});
+  apply();
+ });
+ apply();
+})();
+</script>
+
+<script>
+/* V107: QR scanner (camera + torch + photo). Decoder: native BarcodeDetector if present, else jsQR. */
+(function(){
+ var modal=document.getElementById('qrModal'),video=document.getElementById('qrVideo'),statusEl=document.getElementById('qrStatus'),torchBtn=document.getElementById('qrTorch'),fileIn=document.getElementById('qrFile');
+ var stream=null,timer=null,target=null,busy=false,torchOn=false,detector=null,frames=0,lastErr='';
+ var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+ try{if('BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code','data_matrix']});}catch(e1){detector=new BarcodeDetector({formats:['qr_code']});}}}catch(e){detector=null;}
+ function setStatus(t){statusEl.textContent=t||'';}
+ function showDiag(){var e=document.getElementById('qrDiag');if(!e)return;var w=!!(window.ZXingWASM&&window.ZXingWASM.readBarcodes),z=!!(window.ZXing&&window.ZXing.MultiFormatReader),j=typeof window.jsQR==='function';e.textContent='解碼器：原生'+(detector?'✓':'✗')+' ZXing-wasm'+(w?'✓':'✗')+' ZXing-js'+(z?'✓':'✗')+' jsQR'+(j?'✓':'✗')+'｜已分析 '+frames+' 張'+(lastErr?'｜錯誤：'+lastErr:'');}
+ var LIBS=[
+  {test:function(){return !!(window.ZXingWASM&&window.ZXingWASM.readBarcodes);},urls:['https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.0/dist/iife/reader/index.js','https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js']},
+  {test:function(){return !!(window.ZXing&&window.ZXing.MultiFormatReader);},urls:['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js','https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js']},
+  {test:function(){return typeof window.jsQR==='function';},urls:['https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js','https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js']}
+ ],loading=null;
+ function anyLib(){return LIBS.some(function(l){return l.test();});}
+ function loadScript(u,test){return new Promise(function(res){var sc=document.createElement('script');sc.src=u;sc.onload=function(){res(test());};sc.onerror=function(){res(false);};document.head.appendChild(sc);});}
+ function loadJsQR(){
+  if(loading)return loading;
+  loading=(async function(){
+   for(var i=0;i<LIBS.length;i++){
+    if(LIBS[i].test())continue;
+    for(var k=0;k<LIBS[i].urls.length;k++){if(await loadScript(LIBS[i].urls[k],LIBS[i].test))break;}
+   }
+   return anyLib();
+  })().then(function(ok){loading=null;return ok;});
+  return loading;
+ }
+ var LOAD_FAIL='解碼元件載入失敗：目前連不到 cdnjs／jsDelivr（可能離線，或被公司網路、瀏覽器的追蹤防護／廣告攔截擋住）。相機和選照片都需要它，請換網路或關閉攔截後重新整理頁面。';
+ function decoderReady(){return !!detector||anyLib();}
+ function cleanSN(t){var v=String(t||'').split(/\r?\n/)[0].trim();var m=v.match(/^SN\s*[:：=]\s*(.+)$/i);return m?m[1].trim():v;}
+ function stopCam(){clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});stream=null;}try{video.srcObject=null;}catch(e){}torchOn=false;torchBtn.style.display='none';document.getElementById('qrZoomRow').style.display='none';torchBtn.classList.remove('on');torchBtn.textContent='🔦 閃光燈：關';}
+ function closeModal(){stopCam();modal.style.display='none';target=null;busy=false;}
+ function finish(text){var v=cleanSN(text);if(!v||!target)return false;target.value=v;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));try{if(navigator.vibrate)navigator.vibrate(60);}catch(e){}closeModal();return true;}
+ var zxReader=null,zxHints=null;
+ function zxingDecode(c){
+  try{
+   var Z=window.ZXing;
+   if(!zxReader){zxHints=new Map();zxHints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.DATA_MATRIX,Z.BarcodeFormat.QR_CODE]);zxHints.set(Z.DecodeHintType.TRY_HARDER,true);zxReader=new Z.MultiFormatReader();}
+   var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=c.width*c.height,lum=new Uint8ClampedArray(n);
+   for(var i=0,j=0;i<n;i++,j+=4)lum[i]=(d[j]*306+d[j+1]*601+d[j+2]*117)>>10;
+   var src=new Z.RGBLuminanceSource(lum,c.width,c.height);
+   for(var k=0;k<2;k++){
+    try{var bm=new Z.BinaryBitmap(new Z.HybridBinarizer(k?src.invert():src));var r=zxReader.decode(bm,zxHints);if(r&&r.getText)return r.getText();}catch(e){}
+   }
+  }catch(e){}
+  return '';
+ }
+ async function wasmDecode(c){
+  try{
+   var d=c.getContext('2d').getImageData(0,0,c.width,c.height);
+   var r=await window.ZXingWASM.readBarcodes(d,{tryHarder:true,formats:['DataMatrix','QRCode'],maxNumberOfSymbols:1});
+   if(r&&r.length&&r[0].text)return r[0].text;
+  }catch(e){lastErr=String((e&&e.message)||e).slice(0,80);}
+  return '';
+ }
+ async function decodeCanvas(c){
+  if(detector){try{var r=await detector.detect(c);if(r&&r.length&&r[0].rawValue)return r[0].rawValue;}catch(e){}}
+  if(window.ZXingWASM&&window.ZXingWASM.readBarcodes){var wt=await wasmDecode(c);if(wt)return wt;}
+  if(window.ZXing&&window.ZXing.MultiFormatReader){var zt=zxingDecode(c);if(zt)return zt;}
+  if(typeof window.jsQR==='function'){var d=c.getContext('2d').getImageData(0,0,c.width,c.height);var q=window.jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});if(q&&q.data)return q.data;}
+  return '';
+ }
+ var baseMsg='對準條碼（距離約 10～15 公分，放進虛線框內），掃到會自動填入。',lastMsg='',dark=false;
+ function sharpen(c){var x=c.getContext('2d'),w=c.width,h=c.height,d=x.getImageData(0,0,w,h),a=d.data,o=new Uint8ClampedArray(a.length),y,xx,i,v;o.set(a);for(y=1;y<h-1;y++){for(xx=1;xx<w-1;xx++){i=(y*w+xx)*4;v=5*a[i]-a[i-4]-a[i+4]-a[i-w*4]-a[i+w*4];o[i]=o[i+1]=o[i+2]=v;}}d.data.set(o);x.putImageData(d,0,0);}
+ async function tuneCamera(){
+  var tr=stream&&stream.getVideoTracks()[0];if(!tr)return;
+  var caps={};try{caps=tr.getCapabilities?tr.getCapabilities():{};}catch(e){}
+  var adv={};
+  if(caps.focusMode&&caps.focusMode.indexOf('continuous')>=0)adv.focusMode='continuous';
+  if(caps.exposureMode&&caps.exposureMode.indexOf('continuous')>=0)adv.exposureMode='continuous';
+  if(Object.keys(adv).length){try{await tr.applyConstraints({advanced:[adv]});}catch(e){}}
+  if(caps.zoom&&caps.zoom.max>caps.zoom.min){
+   var zr=document.getElementById('qrZoom');zr.min=caps.zoom.min;zr.max=caps.zoom.max;zr.step=caps.zoom.step||0.1;
+   var cur=(tr.getSettings&&tr.getSettings().zoom)||caps.zoom.min;zr.value=cur;
+   document.getElementById('qrZoomRow').style.display='flex';
+   zr.oninput=function(){try{tr.applyConstraints({advanced:[{zoom:Number(zr.value)}]});}catch(e){}};
+  }
+  video.onclick=function(){try{if(caps.focusMode&&caps.focusMode.indexOf('single-shot')>=0){tr.applyConstraints({advanced:[{focusMode:'single-shot'}]});setTimeout(function(){try{tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(e){}},1500);}}catch(e){}};
+ }
+ async function tick(){
+  if(busy||!target||!video.videoWidth)return;busy=true;
+  try{
+   var w=video.videoWidth,h=video.videoHeight,sc=Math.min(1,900/Math.max(w,h));
+   canvas.width=Math.max(1,Math.round(w*sc));canvas.height=Math.max(1,Math.round(h*sc));
+   ctx.drawImage(video,0,0,canvas.width,canvas.height);
+   var t=await decodeCanvas(canvas);
+   if(!t){var cw=Math.round(w*.6),ch=Math.round(h*.6),cs=Math.min(1,1000/Math.max(cw,ch));canvas.width=Math.max(1,Math.round(cw*cs));canvas.height=Math.max(1,Math.round(ch*cs));ctx.drawImage(video,Math.round(w*.2),Math.round(h*.2),cw,ch,0,0,canvas.width,canvas.height);t=await decodeCanvas(canvas);}
+   if(!t&&frames%3===2){
+    var ew=Math.round(w*.5),eh=Math.round(h*.5),es=Math.min(2,1200/Math.max(ew,eh));
+    canvas.width=Math.max(1,Math.round(ew*es));canvas.height=Math.max(1,Math.round(eh*es));
+    ctx.drawImage(video,Math.round(w*.25),Math.round(h*.25),ew,eh,0,0,canvas.width,canvas.height);
+    boost(canvas);sharpen(canvas);t=await decodeCanvas(canvas);
+   }
+   if(frames%4===0){
+    var sm=document.createElement('canvas');sm.width=32;sm.height=32;var sx=sm.getContext('2d');sx.drawImage(video,0,0,32,32);
+    var sd=sx.getImageData(0,0,32,32).data,sum=0,n=0;for(var q=0;q<sd.length;q+=4){sum+=sd[q]*.299+sd[q+1]*.587+sd[q+2]*.114;n++;}
+    dark=(sum/n)<55;
+   }
+   frames++;showDiag();
+   var msg=baseMsg+(dark?'\n環境偏暗，建議開閃光燈。':'')+(frames>=20?'\n仍掃不到：拉遠一點讓它對焦、點一下螢幕對焦、開閃光燈，或改用「📸 拍照辨識」。':'');
+   if(msg!==lastMsg&&decoderReady()){lastMsg=msg;setStatus(msg);}
+   if(t)finish(t);
+  }catch(e){}finally{busy=false;}
+ }
+ function setupTorch(){
+  var tr=stream&&stream.getVideoTracks()[0],caps={};
+  try{caps=tr&&tr.getCapabilities?tr.getCapabilities():{};}catch(e){}
+  if(caps&&caps.torch){torchBtn.style.display='inline-block';}
+  else{torchBtn.style.display='none';setStatus(statusEl.textContent+'（此裝置／瀏覽器不提供閃光燈控制，可改用手機手電筒或環境補光）');}
+ }
+ torchBtn.onclick=async function(){
+  var tr=stream&&stream.getVideoTracks()[0];if(!tr)return;
+  try{await tr.applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;torchBtn.textContent='🔦 閃光燈：'+(torchOn?'開':'關');torchBtn.classList.toggle('on',torchOn);}
+  catch(e){setStatus('閃光燈切換失敗');}
+ };
+ async function openScanner(input){
+  target=input;modal.style.display='flex';frames=0;lastMsg='';dark=false;lastErr='';setStatus('正在開啟相機…');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('此瀏覽器或網址不允許使用相機（需 https）。請改用「選照片辨識」。');return;}
+  var s;
+  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});}
+  catch(e){setStatus(e&&e.name==='NotAllowedError'?'此頁面無法直接開啟相機（瀏覽器或內嵌頁面未開放相機權限）。請改按「📸 拍照辨識」：會開啟手機相機（可用相機的閃光燈），拍完自動辨識。':'無法開啟相機，可改用「選照片辨識」。');return;}
+  if(!target){s.getTracks().forEach(function(t){t.stop();});return;}
+  stream=s;video.srcObject=s;try{await video.play();}catch(e){}
+  setStatus(decoderReady()?'對準條碼（距離約 10～15 公分），掃到會自動填入。':'載入解碼元件中…');showDiag();
+  setupTorch();
+  tuneCamera();
+  timer=setInterval(tick,250);
+  if(!decoderReady()){var okLoad=await loadJsQR();if(target){if(okLoad)setStatus('對準條碼（距離約 10～15 公分），掃到會自動填入。');else setStatus(LOAD_FAIL);showDiag();}}
+ }
+ function boost(c){
+  var x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),a=d.data,mn=255,mx=0,i,l;
+  for(i=0;i<a.length;i+=4){l=a[i]*.299+a[i+1]*.587+a[i+2]*.114;a[i]=l;if(l<mn)mn=l;if(l>mx)mx=l;}
+  var rg=Math.max(1,mx-mn);
+  for(i=0;i<a.length;i+=4){l=(a[i]-mn)*255/rg;a[i]=a[i+1]=a[i+2]=l;}
+  x.putImageData(d,0,0);
+ }
+ async function decodeFile(file){
+  setStatus('辨識照片中…');
+  var bmp=null;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){try{bmp=await createImageBitmap(file);}catch(e2){}}
+  if(!bmp){setStatus('無法讀取這張照片。');return;}
+  if(!decoderReady()){setStatus('載入解碼元件中…');await loadJsQR();}
+  if(!decoderReady()){setStatus(LOAD_FAIL);return;}
+  var sizes=[1600,1000,640,2200],c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+  for(var i=0;i<sizes.length;i++){
+   var sc=Math.min(1,sizes[i]/Math.max(bmp.width,bmp.height));
+   c.width=Math.max(1,Math.round(bmp.width*sc));c.height=Math.max(1,Math.round(bmp.height*sc));
+   x.drawImage(bmp,0,0,c.width,c.height);
+   var t=await decodeCanvas(c);
+   if(!t){boost(c);t=await decodeCanvas(c);}
+   if(t){if(finish(t))return;}
+   await new Promise(function(r){setTimeout(r,0);});
+  }
+  var rects=[[.25,.25,.5],[0,0,.6],[.4,0,.6],[0,.4,.6],[.4,.4,.6]];
+  for(var q=0;q<rects.length;q++){
+   var cw2=Math.round(bmp.width*rects[q][2]),ch2=Math.round(bmp.height*rects[q][2]),sx=Math.round(bmp.width*rects[q][0]),sy=Math.round(bmp.height*rects[q][1]),sc2=Math.min(1,1400/Math.max(cw2,ch2));
+   c.width=Math.max(1,Math.round(cw2*sc2));c.height=Math.max(1,Math.round(ch2*sc2));
+   x.drawImage(bmp,sx,sy,cw2,ch2,0,0,c.width,c.height);
+   var t2=await decodeCanvas(c);if(!t2){boost(c);t2=await decodeCanvas(c);}
+   frames++;if(t2&&finish(t2))return;
+  }
+  setStatus('照片中找不到條碼。請靠近一點、對焦、避免反光，或補光後重拍。');showDiag();
+ }
+ loadJsQR();
+ var shotIn=document.getElementById('qrShot');
+ document.getElementById('qrShoot').addEventListener('click',function(){shotIn.value='';});
+ shotIn.onchange=function(){var f=shotIn.files&&shotIn.files[0];shotIn.value='';if(f)decodeFile(f);};
+ document.getElementById('qrPhoto').addEventListener('click',function(){fileIn.value='';});
+ fileIn.onchange=function(){var f=fileIn.files&&fileIn.files[0];fileIn.value='';if(f)decodeFile(f);};
+ document.getElementById('qrClose').onclick=closeModal;
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.style.display==='flex')closeModal();});
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.scanQrBtn');if(!b)return;var inp=b.parentElement&&b.parentElement.querySelector('.sn');if(inp)openScanner(inp);});
+})();
+</script>
+
+<script>
+/* V131: mobile-safe local-only OCR (Tesseract.js + PaddleOCR.js) with pixel-level enhancement,
+   auto dark-screen inversion, quiet-zone padding, adaptive PSM, and strict mobile memory cleanup. */
+(function(){
+ var file=document.getElementById('ocrFile'),lib=document.getElementById('ocrFileLib'),toast=document.getElementById('ocrToast');
+ var isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var target=null,worker=null,loading=null,ocrBusy=false;
+ var modal=null,canvas=null,ctx=null,enhanceMode='contrast',invertOverride='auto',lastPreviewInverted=false;
+ var sourceEl=null,sourceW=0,sourceH=0,currentObjUrl=null,lastOcrFile=null;
+ var previewRaw=null,previewEnhanced=null,imgScale=1;
+ var rect=null,dragMode=null,startPt=null,origRect=null;
+ var paddleModulePromise=null,paddleEnginePromise=null;
+
+ function releaseCanvas(cv){
+  if(!cv)return;
+  try{cv.width=0;cv.height=0;}catch(e){}
+ }
+ function revokeCurrentUrl(){
+  if(currentObjUrl){try{URL.revokeObjectURL(currentObjUrl);}catch(e){}currentObjUrl=null;}
+ }
+ function releaseCropMemory(){
+  revokeCurrentUrl();
+  if(sourceEl){
+   if(sourceEl.tagName==='IMG'){try{sourceEl.onload=null;sourceEl.onerror=null;sourceEl.src='';}catch(e){}}
+   else releaseCanvas(sourceEl);
+   sourceEl=null;
+  }
+  sourceW=0;sourceH=0;
+  releaseCanvas(previewRaw);previewRaw=null;
+  releaseCanvas(previewEnhanced);previewEnhanced=null;
+  if(canvas)releaseCanvas(canvas);
+ }
+ function activeStatusEl(tEl){
+  var el=tEl||target;
+  var card=el&&el.closest?el.closest('.record'):null;
+  return (card&&card.querySelector('.ocrStatus'))||document.querySelector('.record .ocrStatus');
+ }
+ var toastTimer=null;
+ function say(t,showToast){
+  var st=activeStatusEl();
+  if(st){st.style.display='block';st.textContent=t;}
+  if(toast){
+   clearTimeout(toastTimer);
+   if(showToast){
+    toast.textContent=t;toast.style.display='block';
+    if(!ocrBusy)toastTimer=setTimeout(function(){if(!ocrBusy)toast.style.display='none';},2800);
+   }else if(!ocrBusy){toast.style.display='none';}
+  }
+ }
+ function hideToast(){clearTimeout(toastTimer);if(toast)toast.style.display='none';}
+
+ var TESS_URLS=[
+  'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+  'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'
+ ];
+ function loadScript(u){
+  return new Promise(function(resolve){
+   var sc=document.createElement('script');sc.src=u;
+   sc.onload=function(){resolve(!!window.Tesseract);};
+   sc.onerror=function(){resolve(false);};
+   document.head.appendChild(sc);
+  });
+ }
+ function loadEngine(){
+  if(window.Tesseract)return Promise.resolve(true);
+  if(loading)return loading;
+  loading=(async function(){
+   for(var i=0;i<TESS_URLS.length;i++){if(await loadScript(TESS_URLS[i]))return true;}
+   return !!window.Tesseract;
+  })().then(function(ok){if(!ok)loading=null;return ok;});
+  return loading;
+ }
+ async function releaseTesseractWorker(){
+  var w=worker;worker=null;
+  if(w){try{await w.terminate();}catch(e){}}
+ }
+ async function releasePaddleEngine(){
+  var p=paddleEnginePromise;paddleEnginePromise=null;
+  if(p){
+   try{
+    var eng=await p;
+    if(eng&&typeof eng.dispose==='function')await eng.dispose();
+   }catch(e){}
+  }
+ }
+ window.addEventListener('pagehide',function(){
+  releaseCropMemory();
+  releaseTesseractWorker();
+  releasePaddleEngine();
+ });
+
+ async function getWorker(){
+  if(worker)return worker;
+  if(!await loadEngine())throw new Error('OCR 引擎載入失敗，請確認網路可連線至 jsDelivr／unpkg。');
+  say('正在載入英文 OCR 模型（首次使用需要網路，請稍候）…',true);
+  worker=await Tesseract.createWorker('eng',1,{
+   logger:function(m){
+    if(m&&m.status==='recognizing text')say('Tesseract 辨識中… '+Math.round((m.progress||0)*100)+'%',true);
+   }
+  });
+  return worker;
+ }
+
+ /* Pure-JS pixel-level image enhancement with automatic LCD screen de-grid + background whitening.
+    Works identically on all iOS Safari / Android / Desktop browsers without relying on ctx.filter. */
+ function computeHist(gray){
+  var hist=new Uint32Array(256);
+  for(var i=0;i<gray.length;i++)hist[gray[i]]++;
+  return hist;
+ }
+ function histPercentile(hist,total,pct){
+  var targetCnt=Math.floor(total*pct),acc=0;
+  for(var i=0;i<256;i++){acc+=hist[i];if(acc>=targetCnt)return i;}
+  return 255;
+ }
+ function detectDarkBg(gray,w,h,isFullPreview){
+  var x,y,rowOff;
+  if(isFullPreview){
+   // Sample center 60% of the full photo so dark monitor bezels / desk edges never trigger false inversion.
+   var x0=Math.floor(w*0.2),x1=Math.ceil(w*0.8),y0=Math.floor(h*0.2),y1=Math.ceil(h*0.8);
+   var cHist=new Uint32Array(256),cCnt=0;
+   for(y=y0;y<y1;y++){
+    rowOff=y*w;
+    for(x=x0;x<x1;x++){cHist[gray[rowOff+x]]++;cCnt++;}
+   }
+   if(!cCnt)return false;
+   var cMed=histPercentile(cHist,cCnt,0.5),cP90=histPercentile(cHist,cCnt,0.9);
+   return cMed<105&&(cP90-cMed)>35;
+  }
+  var borderHist=new Uint32Array(256),bCount=0;
+  var bw=Math.max(1,Math.min(2,Math.floor(w/8))),bh=Math.max(1,Math.min(2,Math.floor(h/8)));
+  for(y=0;y<bh;y++){
+   rowOff=y*w;
+   for(x=0;x<w;x++){borderHist[gray[rowOff+x]]++;bCount++;}
+   rowOff=(h-1-y)*w;
+   for(x=0;x<w;x++){borderHist[gray[rowOff+x]]++;bCount++;}
+  }
+  for(y=bh;y<h-bh;y++){
+   rowOff=y*w;
+   for(x=0;x<bw;x++){borderHist[gray[rowOff+x]]++;borderHist[gray[rowOff+w-1-x]]++;bCount+=2;}
+  }
+  var bMed=histPercentile(borderHist,bCount,0.5);
+  var allHist=computeHist(gray);
+  var p50=histPercentile(allHist,gray.length,0.5);
+  var p90=histPercentile(allHist,gray.length,0.9);
+  return bMed<115&&p50<120&&(p90-bMed)>30;
+ }
+ function measureBgNoise(gray,w,h){
+  if(w<6||h<6)return 0;
+  var hist=computeHist(gray),p50=histPercentile(hist,gray.length,0.5);
+  var diffSum=0,diffCnt=0,stepY=h>240?2:1,stepX=w>400?2:1,y,x,idx,g0;
+  for(y=1;y<h-1;y+=stepY){
+   for(x=1;x<w-1;x+=stepX){
+    idx=y*w+x;g0=gray[idx];
+    if(g0>=p50-15){
+     diffSum+=Math.abs(g0-gray[idx-1])+Math.abs(g0-gray[idx-w]);
+     diffCnt+=2;
+    }
+   }
+  }
+  return diffCnt?diffSum/diffCnt:0;
+ }
+ function gaussianGrayU8(gray,w,h,sigma){
+  if(sigma<0.35)return gray;
+  var r=Math.max(1,Math.ceil(sigma*2.5)),k=new Float32Array(2*r+1),sum=0,i,x,y;
+  for(i=-r;i<=r;i++){k[i+r]=Math.exp(-i*i/(2*sigma*sigma));sum+=k[i+r];}
+  for(i=0;i<k.length;i++)k[i]/=sum;
+  var tmp=new Float32Array(gray.length),out=new Uint8Array(gray.length);
+  for(y=0;y<h;y++){
+   var row=y*w;
+   for(x=0;x<w;x++){
+    var a=0;
+    for(i=-r;i<=r;i++){var xx=x+i;xx=xx<0?0:(xx>=w?w-1:xx);a+=gray[row+xx]*k[i+r];}
+    tmp[row+x]=a;
+   }
+  }
+  for(y=0;y<h;y++){
+   var row2=y*w;
+   for(x=0;x<w;x++){
+    var b=0;
+    for(i=-r;i<=r;i++){var yy=y+i;yy=yy<0?0:(yy>=h?h-1:yy);b+=tmp[yy*w+x]*k[i+r];}
+    var v=Math.round(b);
+    out[row2+x]=v<0?0:(v>255?255:v);
+   }
+  }
+  return out;
+ }
+ function whitenBackgroundInPlace(gray,fgPct,bgPct,whiteFactor,gamma){
+  var hist=computeHist(gray),n=gray.length;
+  var fg=histPercentile(hist,n,fgPct),bg=histPercentile(hist,n,bgPct);
+  var whitePt=Math.max(fg+32,Math.round(bg*whiteFactor));
+  var blackPt=Math.min(fg+5,whitePt-24);
+  var rg=Math.max(1,whitePt-blackPt),lut=new Uint8Array(256),v,t;
+  for(v=0;v<256;v++){
+   t=(v-blackPt)/rg;
+   if(t<=0)lut[v]=0;
+   else if(t>=1)lut[v]=255;
+   else lut[v]=Math.round(Math.pow(t,gamma)*255);
+  }
+  for(var i=0;i<n;i++)gray[i]=lut[gray[i]];
+ }
+ function unsharp3x3(gray,w,h,amount){
+  var out=new Uint8Array(gray.length),y,x,idx,sum,avg,v;
+  for(y=0;y<h;y++){
+   var y0=y>0?y-1:0,y1=y<h-1?y+1:h-1;
+   for(x=0;x<w;x++){
+    var x0=x>0?x-1:0,x1=x<w-1?x+1:w-1;
+    idx=y*w+x;
+    sum=gray[y0*w+x0]+gray[y0*w+x]+gray[y0*w+x1]
+       +gray[y*w+x0]+gray[idx]+gray[y*w+x1]
+       +gray[y1*w+x0]+gray[y1*w+x]+gray[y1*w+x1];
+    avg=sum/9;
+    v=Math.round(gray[idx]+amount*(gray[idx]-avg));
+    out[idx]=v<0?0:(v>255?255:v);
+   }
+  }
+  return out;
+ }
+ function adaptiveBinarize(gray,w,h){
+  var hist=computeHist(gray),n=gray.length;
+  var bgRef=histPercentile(hist,n,0.75);
+  var darkAnchor=Math.min(Math.round(bgRef*0.52),88);
+  var stride=w+1,integ=new Uint32Array(stride*(h+1)),x,y,rowSum,idx;
+  for(y=0;y<h;y++){
+   rowSum=0;
+   var srcRow=y*w,curRow=(y+1)*stride,prevRow=y*stride;
+   for(x=0;x<w;x++){
+    rowSum+=gray[srcRow+x];
+    integ[curRow+x+1]=integ[prevRow+x+1]+rowSum;
+   }
+  }
+  var r=Math.max(8,Math.min(26,Math.round(Math.min(w,h)*0.12)));
+  var out=new Uint8Array(n);
+  for(y=0;y<h;y++){
+   var y1=Math.max(0,y-r),y2=Math.min(h-1,y+r);
+   var r1=y1*stride,r2=(y2+1)*stride;
+   for(x=0;x<w;x++){
+    var x1=Math.max(0,x-r),x2=Math.min(w-1,x+r);
+    var cnt=(x2-x1+1)*(y2-y1+1);
+    var boxSum=integ[r2+x2+1]-integ[r1+x2+1]-integ[r2+x1]+integ[r1+x1];
+    idx=y*w+x;
+    var v=gray[idx],mean=boxSum/cnt;
+    out[idx]=((v<mean*0.89&&v<bgRef-14)||v<darkAnchor)?0:255;
+   }
+  }
+  return out;
+ }
+ function applyEnhanceToCanvas(cv,mode,isFullPreview){
+  if(!mode||mode==='original'){
+   if(invertOverride==='on'){
+    var ow=cv.width,oh=cv.height,ocx=cv.getContext('2d',{willReadFrequently:true});
+    var od=ocx.getImageData(0,0,ow,oh),oa=od.data;
+    for(var oi=0;oi<oa.length;oi+=4){oa[oi]=255-oa[oi];oa[oi+1]=255-oa[oi+1];oa[oi+2]=255-oa[oi+2];}
+    ocx.putImageData(od,0,0);
+    if(isFullPreview)lastPreviewInverted=true;
+   }else if(isFullPreview)lastPreviewInverted=false;
+   return cv;
+  }
+  var w=cv.width,h=cv.height,cx=cv.getContext('2d',{willReadFrequently:true});
+  var imgData=cx.getImageData(0,0,w,h),a=imgData.data,n=w*h,gray=new Uint8Array(n),i,j;
+  for(i=0,j=0;j<n;i+=4,j++)gray[j]=(77*a[i]+150*a[i+1]+29*a[i+2])>>8;
+  var shouldInvert=invertOverride==='on'?true:(invertOverride==='off'?false:detectDarkBg(gray,w,h,!!isFullPreview));
+  if(shouldInvert){for(j=0;j<n;j++)gray[j]=255-gray[j];}
+  if(isFullPreview)lastPreviewInverted=shouldInvert;
+  // Automatically detect and suppress LCD subpixel mesh/grid on camera photos (skip on clean screenshots).
+  var bgNoise=measureBgNoise(gray,w,h);
+  if(bgNoise>3.5){
+   var sigma=Math.min(1.25,Math.max(0.85,0.65+bgNoise*0.02));
+   if(h<42)sigma=Math.min(sigma,0.85);
+   gray=gaussianGrayU8(gray,w,h,sigma);
+  }
+  if(mode==='gray'){
+   whitenBackgroundInPlace(gray,0.015,isFullPreview?0.80:0.72,isFullPreview?0.94:0.92,1.0);
+  }else if(mode==='contrast'){
+   whitenBackgroundInPlace(gray,0.015,isFullPreview?0.78:0.65,isFullPreview?0.92:0.87,1.08);
+   // Mild unsharp AFTER background is pure white (255) sharpens strokes without amplifying background grid.
+   if(bgNoise<=3.5)gray=unsharp3x3(gray,w,h,0.35);
+  }else if(mode==='binary'){
+   whitenBackgroundInPlace(gray,0.015,isFullPreview?0.78:0.65,isFullPreview?0.92:0.88,1.05);
+   gray=adaptiveBinarize(gray,w,h);
+  }
+  for(i=0,j=0;j<n;i+=4,j++){a[i]=a[i+1]=a[i+2]=gray[j];a[i+3]=255;}
+  cx.putImageData(imgData,0,0);
+  return cv;
+ }
+ function sampleBorderColor(cv){
+  var w=cv.width,h=cv.height,cx=cv.getContext('2d',{willReadFrequently:true});
+  var d=cx.getImageData(0,0,w,h).data,rs=[],gs=[],bs=[],x,y,idx;
+  var stepX=Math.max(1,Math.floor(w/32)),stepY=Math.max(1,Math.floor(h/32));
+  for(x=0;x<w;x+=stepX){
+   idx=x*4;rs.push(d[idx]);gs.push(d[idx+1]);bs.push(d[idx+2]);
+   idx=((h-1)*w+x)*4;rs.push(d[idx]);gs.push(d[idx+1]);bs.push(d[idx+2]);
+  }
+  for(y=0;y<h;y+=stepY){
+   idx=(y*w)*4;rs.push(d[idx]);gs.push(d[idx+1]);bs.push(d[idx+2]);
+   idx=(y*w+w-1)*4;rs.push(d[idx]);gs.push(d[idx+1]);bs.push(d[idx+2]);
+  }
+  function med(arr){arr.sort(function(p,q){return p-q;});return arr.length?arr[arr.length>>1]:255;}
+  return 'rgb('+med(rs)+','+med(gs)+','+med(bs)+')';
+ }
+
+ function updateInvertButton(){
+  var b=document.getElementById('ocrInvertToggle');if(!b)return;
+  b.className=lastPreviewInverted?'primary':'secondary';
+  b.textContent=lastPreviewInverted?'🔄 反白：開':'🔄 反白';
+ }
+ function rebuildPreviewEnhanced(){
+  if(!previewRaw)return;
+  if(!previewEnhanced)previewEnhanced=document.createElement('canvas');
+  previewEnhanced.width=previewRaw.width;previewEnhanced.height=previewRaw.height;
+  var ex=previewEnhanced.getContext('2d',{willReadFrequently:true});
+  ex.drawImage(previewRaw,0,0);
+  applyEnhanceToCanvas(previewEnhanced,enhanceMode,true);
+  updateInvertButton();
+ }
+
+ function makeModal(){
+  if(modal)return;
+  var style=document.createElement('style');
+  style.textContent='#ocrCropModal{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;z-index:99999;background:rgba(0,0,0,.92);display:none;flex-direction:column;padding:10px 12px;box-sizing:border-box;color:#fff;font:14px system-ui}#ocrCropModal .ocrCropTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}#ocrCropModal .ocrCropInfo{font-size:12px;color:#93c5fd;margin-bottom:5px;min-height:17px}#ocrCropModal .ocrCropStage{flex:1;min-height:0;min-width:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}#ocrCropCanvas{max-width:100%;max-height:100%;touch-action:none;object-fit:contain;background:#222;user-select:none;-webkit-user-select:none}#ocrCropModal .ocrCropActions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}#ocrCropModal button{border:0;border-radius:8px;padding:11px 12px;font-size:13px;font-weight:650}#ocrCropModal .primary{background:#2878d0;color:white;flex:1}#ocrCropModal .secondary{background:#3f4754;color:white;flex:0 0 auto}#ocrCropModal .altRun{background:#1f6f54;color:white;flex:1}';
+  document.head.appendChild(style);
+  modal=document.createElement('div');modal.id='ocrCropModal';
+  modal.innerHTML='<div class="ocrCropTop"><strong>框選要辨識的文字</strong><button type="button" class="secondary" id="ocrCropClose">取消</button></div>'
+   +'<div style="font-size:12px;color:#d1d5db;margin-bottom:6px;line-height:1.4;overflow-wrap:anywhere">拖曳框選 NET NAME／SUB-BIN 的值；框好後可拖曳「框內移動」或拉「四角白點微調」。深色螢幕白字會自動反白增強。</div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px" id="ocrEnhanceModes"><button type="button" data-mode="original" class="secondary">原圖</button><button type="button" data-mode="gray" class="secondary">灰階增強</button><button type="button" data-mode="contrast" class="primary">高對比</button><button type="button" data-mode="binary" class="secondary">二值化</button><button type="button" id="ocrInvertToggle" class="secondary">🔄 反白</button></div>'
+   +'<div class="ocrCropInfo" id="ocrCropInfo">請在圖片上拖曳框選文字範圍</div>'
+   +'<div class="ocrCropStage"><canvas id="ocrCropCanvas"></canvas></div>'
+   +'<div class="ocrCropActions"><button type="button" class="secondary" id="ocrCropReset">重設</button><button type="button" class="primary" id="ocrCropRun">'+(isMobile?'Tesseract 辨識（手機推薦）':'Tesseract 本機 OCR')+'</button><button type="button" class="altRun" id="ocrPaddleRun">PaddleOCR 本機</button></div>'
+   +'<div style="font-size:11px;color:#94a3b8;margin-top:6px;line-height:1.4">兩種引擎都在本機瀏覽器辨識，不上傳照片。手機建議優先用 Tesseract（較省記憶體）；PaddleOCR 首次需下載約 31 MB 模型。</div>';
+  document.body.appendChild(modal);
+  canvas=document.getElementById('ocrCropCanvas');ctx=canvas.getContext('2d');
+  document.getElementById('ocrCropClose').onclick=function(){closeModal(true);};
+  document.getElementById('ocrCropReset').onclick=function(){rect=null;drawPreview();};
+  document.getElementById('ocrCropRun').onclick=runOCR;
+  document.getElementById('ocrPaddleRun').onclick=runPaddleOCR;
+  document.getElementById('ocrEnhanceModes').addEventListener('click',function(e){
+   var inv=e.target.closest('#ocrInvertToggle');
+   if(inv){
+    invertOverride=lastPreviewInverted?'off':'on';
+    rebuildPreviewEnhanced();drawPreview();
+    return;
+   }
+   var b=e.target.closest('button[data-mode]');if(!b)return;
+   enhanceMode=b.dataset.mode;
+   Array.prototype.forEach.call(this.querySelectorAll('button[data-mode]'),function(x){x.className=x===b?'primary':'secondary';});
+   rebuildPreviewEnhanced();drawPreview();
+  });
+  function hitTest(p){
+   if(!rect||rect.w<10||rect.h<10)return 'new';
+   var hr=Math.max(18,canvas.width*0.045);
+   var corners=[
+    {k:'nw',x:rect.x,y:rect.y},{k:'ne',x:rect.x+rect.w,y:rect.y},
+    {k:'sw',x:rect.x,y:rect.y+rect.h},{k:'se',x:rect.x+rect.w,y:rect.y+rect.h}
+   ];
+   for(var i=0;i<corners.length;i++){
+    if(Math.hypot(p.x-corners[i].x,p.y-corners[i].y)<=hr)return corners[i].k;
+   }
+   if(p.x>=rect.x&&p.x<=rect.x+rect.w&&p.y>=rect.y&&p.y<=rect.y+rect.h)return 'move';
+   return 'new';
+  }
+  canvas.addEventListener('pointerdown',function(e){
+   e.preventDefault();
+   var p=point(e);
+   dragMode=hitTest(p);startPt=p;
+   origRect=rect?{x:rect.x,y:rect.y,w:rect.w,h:rect.h}:null;
+   if(dragMode==='new')rect={x:p.x,y:p.y,w:0,h:0};
+   try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+   drawPreview();
+  });
+  canvas.addEventListener('pointermove',function(e){
+   if(!dragMode)return;
+   e.preventDefault();
+   var p=point(e);
+   if(dragMode==='new'){
+    rect={x:Math.min(startPt.x,p.x),y:Math.min(startPt.y,p.y),w:Math.abs(p.x-startPt.x),h:Math.abs(p.y-startPt.y)};
+   }else if(dragMode==='move'&&origRect){
+    var nx=Math.max(0,Math.min(canvas.width-origRect.w,origRect.x+(p.x-startPt.x)));
+    var ny=Math.max(0,Math.min(canvas.height-origRect.h,origRect.y+(p.y-startPt.y)));
+    rect={x:nx,y:ny,w:origRect.w,h:origRect.h};
+   }else if(origRect){
+    var x1=origRect.x,y1=origRect.y,x2=origRect.x+origRect.w,y2=origRect.y+origRect.h;
+    if(dragMode==='nw'||dragMode==='sw')x1=p.x;
+    if(dragMode==='ne'||dragMode==='se')x2=p.x;
+    if(dragMode==='nw'||dragMode==='ne')y1=p.y;
+    if(dragMode==='sw'||dragMode==='se')y2=p.y;
+    rect={x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1)};
+   }
+   drawPreview();
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){canvas.addEventListener(ev,function(){dragMode=null;origRect=null;});});
+ }
+ function point(e){
+  var b=canvas.getBoundingClientRect();
+  return {
+   x:Math.max(0,Math.min(canvas.width,(e.clientX-b.left)*canvas.width/Math.max(1,b.width))),
+   y:Math.max(0,Math.min(canvas.height,(e.clientY-b.top)*canvas.height/Math.max(1,b.height)))
+  };
+ }
+ function drawPreview(){
+  if(!canvas||!previewEnhanced)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(previewEnhanced,0,0,canvas.width,canvas.height);
+  var infoEl=document.getElementById('ocrCropInfo');
+  if(rect&&rect.w>2&&rect.h>2){
+   ctx.fillStyle='rgba(0,0,0,.52)';
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(previewEnhanced,rect.x,rect.y,rect.w,rect.h,rect.x,rect.y,rect.w,rect.h);
+   ctx.strokeStyle='#20e0a0';
+   ctx.lineWidth=Math.max(2,canvas.width/360);
+   ctx.strokeRect(rect.x,rect.y,rect.w,rect.h);
+   // Draw 4 draggable corner handles
+   var hs=Math.max(6,canvas.width/90);
+   ctx.fillStyle='#ffffff';ctx.strokeStyle='#0f766e';ctx.lineWidth=Math.max(1.5,canvas.width/450);
+   [[rect.x,rect.y],[rect.x+rect.w,rect.y],[rect.x,rect.y+rect.h],[rect.x+rect.w,rect.y+rect.h]].forEach(function(pt){
+    ctx.beginPath();ctx.arc(pt[0],pt[1],hs,0,Math.PI*2);ctx.fill();ctx.stroke();
+   });
+   if(infoEl){
+    var sw=Math.max(1,Math.round(rect.w/imgScale)),sh=Math.max(1,Math.round(rect.h/imgScale));
+    infoEl.textContent='已框選：'+sw+'×'+sh+' px（'+(sw/sh>=2.8?'單行模式':'多行模式')+'）· 可拖曳移動或拉四角微調';
+   }
+  }else if(infoEl){
+   infoEl.textContent='請在圖片上拖曳框選文字範圍';
+  }
+ }
+ function vvSize(){var v=window.visualViewport;return {w:v?v.width:window.innerWidth,h:v?v.height:window.innerHeight};}
+ function fitModal(){
+  if(!modal)return;
+  var v=window.visualViewport;
+  if(v){modal.style.left=v.offsetLeft+'px';modal.style.top=v.offsetTop+'px';modal.style.width=v.width+'px';modal.style.height=v.height+'px';}
+ }
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',fitModal);window.visualViewport.addEventListener('scroll',fitModal);}
+
+ function showSource(){
+  if(ocrBusy){say('目前正在執行 OCR 辨識，請稍候完成…',true);return;}
+  var m=document.getElementById('ocrSrcModal');
+  if(!m){
+   var st=document.createElement('style');st.textContent='#ocrSrcModal{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:100001;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}#ocrSrcModal .sheet{width:min(100%,560px);background:#1f2937;color:#e5e7eb;border-radius:16px 16px 0 0;padding:16px;font:14px system-ui;box-sizing:border-box}#ocrSrcModal h3{margin:0 0 4px;font-size:16px}#ocrSrcModal .sub{font-size:12px;color:#9ca3af;margin-bottom:10px;line-height:1.5}#ocrSrcModal button,#ocrSrcModal label.srcBtn{display:block;width:100%;border:0;border-radius:10px;padding:14px;margin:8px 0;font-size:15px;font-weight:650;background:#374151;color:#e5e7eb;text-align:center;cursor:pointer;box-sizing:border-box}#ocrSrcModal .go{background:#2878d0;color:#fff}';document.head.appendChild(st);
+   m=document.createElement('div');m.id='ocrSrcModal';m.innerHTML='<div class="sheet"><h3>選擇照片來源</h3><div class="sub">建議先用手機內建相機拍好再從相簿導入（畫質最清楚）。Android／微信瀏覽器點「從相簿／系統選照片」可直接選拍照或相簿。</div><label for="ocrFileLib" class="srcBtn go" id="ocrSrcLib">🖼 從相簿／系統選照片</label><label for="ocrFile" class="srcBtn" id="ocrSrcCam">📸 直接開啟相機拍照</label><button type="button" id="ocrSrcCancel">取消</button></div>';
+   document.body.appendChild(m);
+   m.addEventListener('click',function(e){if(e.target===m)m.style.display='none';});
+   document.getElementById('ocrSrcLib').addEventListener('click',function(){lib.value='';setTimeout(function(){m.style.display='none';},120);});
+   document.getElementById('ocrSrcCam').addEventListener('click',function(){file.value='';setTimeout(function(){m.style.display='none';},120);});
+   document.getElementById('ocrSrcCancel').onclick=function(){m.style.display='none';};
+  }
+  m.style.display='flex';
+ }
+
+ function openCrop(f){
+  if(!f)return;
+  if(ocrBusy){say('目前正在執行 OCR，請稍候完成再選新照片。',true);return;}
+  makeModal();
+  releaseCropMemory();
+  invertOverride='auto';
+  lastPreviewInverted=false;
+  lastOcrFile=f;
+  var loadedImg=new Image();
+  currentObjUrl=URL.createObjectURL(f);
+  loadedImg.onload=function(){
+   var nw=loadedImg.naturalWidth,nh=loadedImg.naturalHeight;
+   if(!nw||!nh){releaseCropMemory();say('圖片尺寸異常，請換一張照片。');return;}
+   // Mobile safeguard: immediately downscale huge 12MP-48MP photos to <=2560px and free original bitmap.
+   if(isMobile&&Math.max(nw,nh)>2600){
+    var sc=2560/Math.max(nw,nh);
+    var work=document.createElement('canvas');
+    work.width=Math.max(1,Math.round(nw*sc));
+    work.height=Math.max(1,Math.round(nh*sc));
+    var wx=work.getContext('2d');
+    wx.imageSmoothingEnabled=true;wx.imageSmoothingQuality='high';
+    wx.drawImage(loadedImg,0,0,work.width,work.height);
+    loadedImg.onload=null;loadedImg.onerror=null;loadedImg.src='';
+    revokeCurrentUrl();
+    sourceEl=work;sourceW=work.width;sourceH=work.height;
+   }else{
+    sourceEl=loadedImg;sourceW=nw;sourceH=nh;
+   }
+   modal.style.display='flex';
+   document.body.style.overflow='hidden';
+   fitModal();
+   var vs=vvSize();
+   var maxW=Math.min(Math.max(220,vs.w-24),isMobile?920:1400);
+   var maxH=Math.min(Math.max(200,vs.h*0.54),isMobile?640:880);
+   imgScale=Math.min(maxW/sourceW,maxH/sourceH,1);
+   var pw=Math.max(1,Math.round(sourceW*imgScale)),ph=Math.max(1,Math.round(sourceH*imgScale));
+   previewRaw=document.createElement('canvas');previewRaw.width=pw;previewRaw.height=ph;
+   var prx=previewRaw.getContext('2d',{willReadFrequently:true});
+   prx.imageSmoothingEnabled=true;prx.imageSmoothingQuality='high';
+   prx.drawImage(sourceEl,0,0,pw,ph);
+   rebuildPreviewEnhanced();
+   canvas.width=pw;canvas.height=ph;
+   rect=null;
+   drawPreview();
+  };
+  loadedImg.onerror=function(){
+   releaseCropMemory();
+   say('圖片讀取失敗，請換一張照片。');
+  };
+  loadedImg.src=currentObjUrl;
+ }
+
+ function closeModal(shouldRelease){
+  if(modal)modal.style.display='none';
+  document.body.style.overflow='';
+  if(shouldRelease)releaseCropMemory();
+ }
+
+ // Extract native-resolution crop (capped only if oversized) + compute target upscale factor.
+ // Running de-grid & background whitening on native camera pixels BEFORE upscaling removes LCD pixel mesh cleanly.
+ function extractRawCrop(forPaddle){
+  if(!sourceEl||!rect||rect.w<4||rect.h<4)throw new Error('請先框選要辨識的文字。');
+  var sx=Math.max(0,Math.floor(rect.x/imgScale));
+  var sy=Math.max(0,Math.floor(rect.y/imgScale));
+  var ex=Math.min(sourceW,Math.ceil((rect.x+rect.w)/imgScale));
+  var ey=Math.min(sourceH,Math.ceil((rect.y+rect.h)/imgScale));
+  var sw=Math.max(1,ex-sx),sh=Math.max(1,ey-sy);
+  var maxW=forPaddle?(isMobile?1100:1600):(isMobile?1400:2200);
+  var maxH=forPaddle?(isMobile?640:960):(isMobile?700:1100);
+  var maxPx=forPaddle?(isMobile?550000:1200000):(isMobile?750000:1800000);
+  var nativeCap=Math.min(1,maxW/sw,maxH/sh,Math.sqrt(maxPx/(sw*sh)));
+  var nw=Math.max(1,Math.round(sw*nativeCap)),nh=Math.max(1,Math.round(sh*nativeCap));
+  var targetFactor=nh<48?2.8:(nh<96?2.2:(nh<160?1.5:1));
+  var upScale=Math.min(targetFactor,maxW/nw,maxH/nh,Math.sqrt(maxPx/(nw*nh)));
+  var rawRgb=document.createElement('canvas');rawRgb.width=nw;rawRgb.height=nh;
+  var rc=rawRgb.getContext('2d',{willReadFrequently:true});
+  rc.imageSmoothingEnabled=true;rc.imageSmoothingQuality='high';
+  rc.drawImage(sourceEl,sx,sy,sw,sh,0,0,nw,nh);
+  return {rawRgb:rawRgb,upScale:Math.max(1,upScale),aspect:sw/sh};
+ }
+
+ // Enhance on native crop first (removes LCD pixel grid cleanly), then high-quality upscale + quiet-zone padding.
+ function buildOcrCanvas(rawRgb,mode,forPaddle,upScale){
+  var nw=rawRgb.width,nh=rawRgb.height;
+  var inner=document.createElement('canvas');inner.width=nw;inner.height=nh;
+  inner.getContext('2d',{willReadFrequently:true}).drawImage(rawRgb,0,0);
+  applyEnhanceToCanvas(inner,mode);
+  var sc=Math.max(1,upScale||1);
+  var dw=Math.max(1,Math.round(nw*sc)),dh=Math.max(1,Math.round(nh*sc));
+  var pad=forPaddle
+   ?Math.max(24,Math.min(48,Math.round(Math.min(dw,dh)*0.2)))
+   :Math.max(16,Math.min(32,Math.round(Math.min(dw,dh)*0.14)));
+  var out=document.createElement('canvas');out.width=dw+pad*2;out.height=dh+pad*2;
+  var ox=out.getContext('2d',{willReadFrequently:true});
+  ox.fillStyle=(mode&&mode!=='original')?'#ffffff':sampleBorderColor(inner);
+  ox.fillRect(0,0,out.width,out.height);
+  ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';
+  ox.drawImage(inner,0,0,nw,nh,pad,pad,dw,dh);
+  releaseCanvas(inner);
+  return out;
+ }
+
+ function makeThumbDataUrl(cv){
+  try{
+   var maxW=520,sc=Math.min(1,maxW/Math.max(1,cv.width));
+   var tw=Math.max(1,Math.round(cv.width*sc)),th=Math.max(1,Math.round(cv.height*sc));
+   var tc=document.createElement('canvas');tc.width=tw;tc.height=th;
+   tc.getContext('2d').drawImage(cv,0,0,tw,th);
+   var url=tc.toDataURL('image/jpeg',0.86);
+   releaseCanvas(tc);
+   return url;
+  }catch(e){return '';}
+ }
+
+ function canvasToBlob(cv,mime,quality){
+  return new Promise(function(resolve,reject){
+   try{
+    if(!cv.toBlob){reject(new Error('此瀏覽器不支援 Canvas Blob，請改用 Tesseract。'));return;}
+    cv.toBlob(function(blob){if(blob)resolve(blob);else reject(new Error('產生裁切圖片失敗。'));},mime||'image/png',quality);
+   }catch(e){reject(e);}
+  });
+ }
+
+ function englishOnly(t){return String(t||'').replace(/[^A-Za-z0-9_ .,:;()\/\-]/g,'').replace(/\s+/g,' ').trim();}
+ function stripFieldPrefix(text,fieldKey){
+  var t=String(text||'').trim();
+  if(fieldKey==='netNameText')t=t.replace(/^\s*NET\s*[-_ ]?\s*NAME\s*[:：=\-]?\s*/i,'');
+  else t=t.replace(/^\s*SUB\s*[-_ ]?\s*BIN\s*[:：=\-]?\s*/i,'');
+  return t.trim();
+ }
+ function cleanOcrText(raw,fieldKey){
+  var joined=String(raw||'').split(/\r?\n/).map(function(x){
+   return x.replace(/[|]/g,'I').trim();
+  }).filter(Boolean).join(' ').replace(/\s{2,}/g,' ');
+  var cleaned=englishOnly(stripFieldPrefix(joined,fieldKey));
+  if(fieldKey==='netNameText'){
+   cleaned=cleaned
+    .replace(/\s*_\s*/g,'_')
+    .replace(/\s*-\s*/g,'-')
+    .replace(/\s+/g,'_')
+    .replace(/_{2,}/g,'_')
+    .replace(/^[.,:;]+|[.,:;]+$/g,'');
+  }else{
+   cleaned=repairSpaces(cleaned);
+  }
+  return cleaned;
+ }
+
+ /* Moire-aware mild Gaussian blur helper (memory-efficient Uint8Array + Float32Array reuse) */
+ function grayOf(cv){var c=cv.getContext('2d',{willReadFrequently:true}),d=c.getImageData(0,0,cv.width,cv.height).data,n=cv.width*cv.height,g=new Float32Array(n);for(var i=0,j=0;j<n;i+=4,j++)g[j]=.299*d[i]+.587*d[i+1]+.114*d[i+2];return g;}
+ function gauss(g,w,h,s){
+  if(s<0.35)return g;
+  var r=Math.max(1,Math.ceil(s*2.5)),k=new Float32Array(2*r+1),sum=0,i,x,y;
+  for(i=-r;i<=r;i++){k[i+r]=Math.exp(-i*i/(2*s*s));sum+=k[i+r];}
+  for(i=0;i<k.length;i++)k[i]/=sum;
+  var t=new Float32Array(g.length),o=new Float32Array(g.length);
+  for(y=0;y<h;y++)for(x=0;x<w;x++){var a=0;for(i=-r;i<=r;i++){var xx=x+i;xx=xx<0?0:(xx>=w?w-1:xx);a+=g[y*w+xx]*k[i+r];}t[y*w+x]=a;}
+  for(y=0;y<h;y++)for(x=0;x<w;x++){var b=0;for(i=-r;i<=r;i++){var yy=y+i;yy=yy<0?0:(yy>=h?h-1:yy);b+=t[yy*w+x]*k[i+r];}o[y*w+x]=b;}
+  return o;
+ }
+ function grayToCanvas(g,w,h){var cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d'),im=cx.createImageData(w,h),a=im.data;for(var i=0,j=0;j<w*h;i+=4,j++){var v=g[j];a[i]=a[i+1]=a[i+2]=v<0?0:(v>255?255:v);a[i+3]=255;}cx.putImageData(im,0,0);return cv;}
+ function prepVariant(base,blurSigma,contrastMode){
+  var w=base.width,h=base.height,g=grayOf(base);
+  if(blurSigma>0)g=gauss(g,w,h,blurSigma);
+  var cv=grayToCanvas(g,w,h);
+  if(!contrastMode)return cv;
+  var cx=cv.getContext('2d',{willReadFrequently:true}),d=cx.getImageData(0,0,w,h),a=d.data,mn=255,mx=0,i;
+  for(i=0;i<a.length;i+=4){var v=a[i];if(v<mn)mn=v;if(v>mx)mx=v;}
+  var lo=mn+(mx-mn)*0.025,hi=mx-(mx-mn)*0.025,rg=Math.max(1,hi-lo);
+  for(i=0;i<a.length;i+=4){var q=(a[i]-lo)*255/rg;q=Math.max(0,Math.min(255,q));a[i]=a[i+1]=a[i+2]=q;}
+  cx.putImageData(d,0,0);return cv;
+ }
+ window.__ocrPrepVariant=prepVariant;
+
+ var CONF_GROUPS=['0OQD','1IL','5S','8B','2Z','6G','UV','_-'];
+ function subCost(a,b){if(a===b)return 0;for(var i=0;i<CONF_GROUPS.length;i++)if(CONF_GROUPS[i].indexOf(a)>=0&&CONF_GROUPS[i].indexOf(b)>=0)return .35;return 1;}
+ function wdist(a,b){a=a.toUpperCase();b=b.toUpperCase();var m=a.length,n=b.length,p=[],c,i,j;for(j=0;j<=n;j++)p[j]=j;for(i=1;i<=m;i++){c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+subCost(a[i-1],b[j-1]));p=c;}return p[n];}
+ window.__ocrWdist=wdist;
+ var SKIP_KNOWN=/^(自訂輸入|NA|N\/A)$/i;
+ function isCleanAscii(v){return !!v&&/^[\x20-\x7E]+$/.test(v);}
+ function purgePollutedKnown(){
+  ['netNameText','subbinText'].forEach(function(f){
+   try{
+    var raw=localStorage.getItem('gaur-bison-known-'+f);if(!raw)return;
+    var arr=JSON.parse(raw);if(!Array.isArray(arr))return;
+    var clean=arr.map(function(x){return String(x||'').trim().replace(/\s+/g,' ');}).filter(function(x){return x&&!SKIP_KNOWN.test(x)&&isCleanAscii(x);});
+    if(clean.length!==arr.length)localStorage.setItem('gaur-bison-known-'+f,JSON.stringify(clean.slice(-300)));
+   }catch(e){}
+  });
+ }
+ purgePollutedKnown();
+ function builtinSetFor(field){
+  var dl=document.getElementById(field==='netNameText'?'netNameOptions':'subbinOptions'),set={};
+  if(dl)Array.prototype.forEach.call(dl.options,function(o){var v=String(o.value||'').trim().replace(/\s+/g,' ');if(v&&!SKIP_KNOWN.test(v)&&isCleanAscii(v))set[v.toUpperCase()]=1;});
+  return set;
+ }
+ function removeKnownItem(field,value){
+  try{
+   var cur=JSON.parse(localStorage.getItem('gaur-bison-known-'+field)||'[]');
+   var next=cur.filter(function(x){return String(x||'').trim().toUpperCase()!==String(value||'').trim().toUpperCase();});
+   localStorage.setItem('gaur-bison-known-'+field,JSON.stringify(next));
+  }catch(e){}
+ }
+ function knownFor(field){
+  var dl=document.getElementById(field==='netNameText'?'netNameOptions':'subbinOptions'),seen={},out=[];
+  function add(v){v=String(v||'').trim().replace(/\s+/g,' ');if(!v||SKIP_KNOWN.test(v)||!isCleanAscii(v)||seen[v.toUpperCase()])return;seen[v.toUpperCase()]=1;out.push(v);}
+  if(dl)Array.prototype.forEach.call(dl.options,function(o){add(o.value);});
+  try{JSON.parse(localStorage.getItem('gaur-bison-known-'+field)||'[]').forEach(add);}catch(e){}
+  document.querySelectorAll('.'+field).forEach(function(i){if(i!==target)add(i.value);});
+  return out;
+ }
+ function rememberKnown(){
+  ['netNameText','subbinText'].forEach(function(f){try{
+   var cur=JSON.parse(localStorage.getItem('gaur-bison-known-'+f)||'[]').filter(isCleanAscii);
+   document.querySelectorAll('.'+f).forEach(function(i){var v=i.value.trim().replace(/\s+/g,' ');if(v&&!SKIP_KNOWN.test(v)&&isCleanAscii(v)&&cur.indexOf(v)<0)cur.push(v);});
+   localStorage.setItem('gaur-bison-known-'+f,JSON.stringify(cur.slice(-300)));
+  }catch(e){}});
+ }
+ var genBtn=document.getElementById('generate');if(genBtn)genBtn.addEventListener('click',rememberKnown);
+ function knownWords(){
+  var set={},out=[];
+  knownFor('subbinText').forEach(function(item){var re=/(?:^|[\s-])([A-Za-z]{4,})(?=[\s-]|$)/g,m;while((m=re.exec(item))){var w=m[1];if(!set[w]){set[w]=1;out.push(w);}}});
+  out=out.filter(function(w){return !out.some(function(o){return o!==w&&o.length>w.length&&o.indexOf(w)>=0;});});
+  return out.sort(function(a,b){return b.length-a.length;});
+ }
+ function repairSpaces(t){
+  knownWords().forEach(function(w){
+   var from=0,i;
+   while((i=t.indexOf(w,from))>=0){
+    var before=i>0?t.charAt(i-1):'',after=t.charAt(i+w.length)||'';
+    var pre=/[A-Za-z0-9]/.test(before)?' ':'',post=/[A-Za-z0-9]/.test(after)?' ':'';
+    t=t.slice(0,i)+pre+w+post+t.slice(i+w.length);
+    from=i+pre.length+w.length+post.length;
+   }
+  });
+  return t.replace(/\s{2,}/g,' ').trim();
+ }
+ window.__repairSpaces=repairSpaces;
+ function rankKnown(text,field){
+  var list=knownFor(field),t=String(text||'').replace(/\s+/g,'').trim();
+  if(!t)return [];
+  return list.map(function(k){var kk=k.replace(/\s+/g,'');return {text:k,ratio:wdist(t,kk)/Math.max(t.length,kk.length)};}).sort(function(a,b){return a.ratio-b.ratio;}).slice(0,3);
+ }
+ window.__ocrRank=rankKnown;
+
+ function makePick(){
+  var m=document.getElementById('ocrPickModal');if(m)return m;
+  var st=document.createElement('style');
+  st.textContent='#ocrPickModal{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center}#ocrPickModal .sheet{width:min(100%,560px);max-height:88vh;overflow:auto;background:#1f2937;color:#e5e7eb;border-radius:16px 16px 0 0;padding:16px;font:14px system-ui;box-sizing:border-box}#ocrPickModal h3{margin:0 0 4px;font-size:16px}#ocrPickModal .sub{font-size:12px;color:#9ca3af;margin-bottom:8px}#ocrPickModal .thumbWrap{margin:6px 0 10px;padding:6px;background:#111827;border:1px solid #374151;border-radius:9px;text-align:center;display:none}#ocrPickModal .thumbWrap img{max-width:100%;max-height:110px;object-fit:contain;display:inline-block;border-radius:4px}#ocrPickModal .candRow{display:flex;gap:6px;align-items:stretch;margin:6px 0}#ocrPickModal .cand{display:block;flex:1;min-width:0;text-align:left;padding:11px 12px;border:1px solid #4b5563;border-radius:10px;background:#111827;color:#e5e7eb;font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}#ocrPickModal .cand.best{border-color:#20e0a0;background:#0f2a22}#ocrPickModal .cand small{display:block;font:11px system-ui;color:#9ca3af;margin-top:3px}#ocrPickModal .candDel{flex:0 0 38px;border:1px solid #4b5563;border-radius:10px;background:#2b1d20;color:#fca5a5;font-size:15px;font-weight:700;padding:0}#ocrPickModal input{width:100%;box-sizing:border-box;margin:6px 0;padding:11px;border-radius:10px;border:1px solid #4b5563;background:#111827;color:#e5e7eb;font:13px ui-monospace,Menlo,monospace}#ocrPickModal .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#ocrPickModal .row button{flex:1;min-width:90px;border:0;border-radius:9px;padding:11px;font-weight:650;background:#374151;color:#e5e7eb}#ocrPickModal .row .go{background:#2878d0;color:#fff}';
+  document.head.appendChild(st);
+  m=document.createElement('div');m.id='ocrPickModal';
+  m.innerHTML='<div class="sheet"><h3 id="ocrPickTitle"></h3><div class="thumbWrap" id="ocrPickThumbWrap"><img id="ocrPickThumb" alt="裁切預覽"></div><div class="sub" id="ocrPickSub"></div><div id="ocrPickList"></div><div class="sub" style="margin-top:10px">對照上方裁切圖核對／修改 OCR 原文：</div><input id="ocrPickInput"><div class="row"><button type="button" id="ocrPickCancel">取消</button><button type="button" id="ocrPickRecrop" style="display:none">🔄 重新框選</button><button type="button" class="go" id="ocrPickGo">填入上方文字</button></div></div>';
+  document.body.appendChild(m);
+  function closePick(){m.style.display='none';var th=document.getElementById('ocrPickThumb');if(th)th.src='';}
+  m.addEventListener('click',function(e){if(e.target===m)closePick();});
+  document.getElementById('ocrPickCancel').onclick=function(){closePick();say('已取消填入。');};
+  document.getElementById('ocrPickRecrop').onclick=function(){closePick();if(lastOcrFile)openCrop(lastOcrFile);};
+  return m;
+ }
+ function fillTarget(value,note){
+  if(!target)return;
+  var field=target.classList.contains('netNameText')?'NET NAME':'SUB-BIN';
+  target.value=value.trim().replace(/\s+/g,' ');
+  target.dispatchEvent(new Event('input',{bubbles:true}));
+  target.dispatchEvent(new Event('change',{bubbles:true}));
+  rememberKnown();
+  say('已填入 '+field+'：'+target.value+(note||'')+'。請再次核對 0/O、1/I、底線及連字號。');
+  var m=document.getElementById('ocrPickModal');if(m)m.style.display='none';
+  var th=document.getElementById('ocrPickThumb');if(th)th.src='';
+ }
+ function showPick(field,ocrText,ranks,conf,thumbUrl){
+  var m=makePick(),label=field==='netNameText'?'NET NAME':'SUB-BIN',list=document.getElementById('ocrPickList');
+  document.getElementById('ocrPickTitle').textContent=label+' 辨識結果'+(conf>0?'（信心 '+Math.round(conf)+'%）':'');
+  var tw=document.getElementById('ocrPickThumbWrap'),th=document.getElementById('ocrPickThumb');
+  if(thumbUrl){th.src=thumbUrl;tw.style.display='block';}else{th.src='';tw.style.display='none';}
+  document.getElementById('ocrPickSub').textContent=ranks.length?'已對照已知清單，最接近的項目如下（點選即可填入；右側 × 可刪除誤存的紀錄）：':'清單中沒有相近項目，請對照上方裁切圖核對 OCR 原文後填入。';
+  list.innerHTML='';
+  var builtins=builtinSetFor(field);
+  ranks.forEach(function(r,idx){
+   var row=document.createElement('div');row.className='candRow';
+   var b=document.createElement('button');b.type='button';
+   var best=idx===0&&r.ratio<=0.25&&(!ranks[1]||ranks[1].ratio-r.ratio>=0.08);
+   b.className='cand'+(best?' best':'');
+   b.textContent=r.text;
+   var sm=document.createElement('small');sm.textContent=(best?'最可能　':'')+'相似度 '+Math.round((1-r.ratio)*100)+'%';b.appendChild(sm);
+   b.onclick=function(){fillTarget(r.text,'（已對照清單）');};
+   row.appendChild(b);
+   if(!builtins[r.text.toUpperCase()]){
+    var del=document.createElement('button');del.type='button';del.className='candDel';del.textContent='×';del.title='從本機記憶清單刪除此項目';
+    del.onclick=function(){removeKnownItem(field,r.text);row.remove();};
+    row.appendChild(del);
+   }
+   list.appendChild(row);
+  });
+  var inp=document.getElementById('ocrPickInput');inp.value=ocrText;
+  var recropBtn=document.getElementById('ocrPickRecrop');if(recropBtn)recropBtn.style.display=lastOcrFile?'inline-block':'none';
+  document.getElementById('ocrPickGo').onclick=function(){if(inp.value.trim())fillTarget(inp.value);};
+  m.style.display='flex';
+ }
+
+ // Sort PaddleOCR text boxes in natural top-to-bottom, left-to-right reading order.
+ function sortPaddleItems(items){
+  if(!items||items.length<=1)return items||[];
+  function getBox(it){
+   var pts=it.box||it.poly||it.polygon||it.points;
+   if(Array.isArray(pts)&&pts.length>=4){
+    if(Array.isArray(pts[0])){
+     var xs=pts.map(function(p){return Number(p[0])||0;}),ys=pts.map(function(p){return Number(p[1])||0;});
+     var minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+     return {x:Math.min.apply(null,xs),cy:(minY+maxY)/2,h:Math.max(1,maxY-minY)};
+    }else if(typeof pts[0]==='number'&&pts.length>=4){
+     return {x:pts[0],cy:(pts[1]+pts[3])/2,h:Math.max(1,pts[3]-pts[1])};
+    }
+   }
+   return null;
+  }
+  var mapped=items.map(function(it,idx){return {it:it,b:getBox(it),idx:idx};});
+  if(mapped.some(function(x){return !x.b;}))return items;
+  mapped.sort(function(a,b){
+   var tol=Math.min(a.b.h,b.b.h)*0.55;
+   if(Math.abs(a.b.cy-b.b.cy)<=tol)return a.b.x-b.b.x;
+   return a.b.cy-b.b.cy;
+  });
+  return mapped.map(function(x){return x.it;});
+ }
+
+ async function getPaddleEngine(){
+  if(paddleEnginePromise)return paddleEnginePromise;
+  paddleEnginePromise=(async function(){
+   say('正在載入 PaddleOCR.js 程式（首次使用需要網路）…',true);
+   if(!paddleModulePromise)paddleModulePromise=import('https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm');
+   var mod=await paddleModulePromise;
+   say('正在載入 PP-OCRv6 英文模型（約 31 MB，首次較久）…',true);
+   // On mobile, force single-threaded WASM + small batch sizes to avoid WebGPU/SharedArrayBuffer OOM crashes.
+   var cfg=isMobile
+    ?{lang:'en',ocrVersion:'PP-OCRv6',textDetectionBatchSize:1,textRecognitionBatchSize:2,ortOptions:{backend:'wasm',numThreads:1}}
+    :{lang:'en',ocrVersion:'PP-OCRv6',textDetectionBatchSize:1,textRecognitionBatchSize:4,ortOptions:{backend:'auto',numThreads:2}};
+   try{
+    return await mod.PaddleOCR.create(cfg);
+   }catch(e){
+    if(!isMobile){
+     return await mod.PaddleOCR.create({lang:'en',ocrVersion:'PP-OCRv6',textDetectionBatchSize:1,textRecognitionBatchSize:2,ortOptions:{backend:'wasm',numThreads:1}});
+    }
+    throw e;
+   }
+  })();
+  try{return await paddleEnginePromise;}catch(e){paddleEnginePromise=null;throw e;}
+ }
+
+ async function runPaddleOCR(){
+  if(ocrBusy)return;
+  if(!rect||rect.w<8||rect.h<8){say('請先框選要辨識的文字。',true);return;}
+  if(!target)return;
+  ocrBusy=true;
+  var fieldKey=target.classList.contains('netNameText')?'netNameText':'subbinText';
+  var primaryBlob=null,fallbackBlob=null,thumbUrl='',pkg=null,padded=null,padOrig=null;
+  try{
+   say('正在裁切並釋放照片記憶體…',true);
+   pkg=extractRawCrop(true);
+   padded=buildOcrCanvas(pkg.rawRgb,enhanceMode,true,pkg.upScale);
+   thumbUrl=makeThumbDataUrl(padded);
+   primaryBlob=await canvasToBlob(padded,'image/png');
+   releaseCanvas(padded);padded=null;
+   if(enhanceMode!=='original'){
+    padOrig=buildOcrCanvas(pkg.rawRgb,'original',true,pkg.upScale);
+    fallbackBlob=await canvasToBlob(padOrig,'image/jpeg',0.92);
+    releaseCanvas(padOrig);padOrig=null;
+   }
+   releaseCanvas(pkg.rawRgb);pkg=null;
+   // Close modal & free full-res camera photo BEFORE loading heavy ONNX/WASM runtime.
+   closeModal(true);
+   await releaseTesseractWorker();
+
+   var engine=await getPaddleEngine();
+   say('PaddleOCR 正在本機辨識…',true);
+   var results=await engine.predict(primaryBlob);
+   var items=(results&&results[0]&&results[0].items)||[];
+   if(!items.length&&fallbackBlob){
+    say('PaddleOCR 改用原圖模式重試…',true);
+    results=await engine.predict(fallbackBlob);
+    items=(results&&results[0]&&results[0].items)||[];
+   }
+   items=sortPaddleItems(items);
+   var raw=items.map(function(x){return String(x.text||'').trim();}).filter(Boolean).join(' ');
+   if(!raw)throw new Error('沒有辨識到文字。請重新框選或改用 Tesseract。');
+   var cleaned=cleanOcrText(raw,fieldKey);
+   if(!cleaned)throw new Error('沒有取得有效英文／數字文字。請重新框選或改用 Tesseract。');
+   var ranks=rankKnown(cleaned,fieldKey).filter(function(r){return r.ratio<=0.6;});
+   say('PaddleOCR 本機辨識完成。請對照裁切圖核對結果後填入。');
+   showPick(fieldKey,cleaned,ranks,0,thumbUrl);
+  }catch(err){
+   closeModal(true);
+   say('PaddleOCR 失敗：'+(err&&err.message?err.message:String(err))+'。手機記憶體較緊時建議改用 Tesseract。');
+  }finally{
+   if(padded)releaseCanvas(padded);
+   if(padOrig)releaseCanvas(padOrig);
+   if(pkg&&pkg.rawRgb)releaseCanvas(pkg.rawRgb);
+   primaryBlob=null;fallbackBlob=null;
+   if(isMobile)await releasePaddleEngine();
+   ocrBusy=false;hideToast();
+  }
+ }
+
+ async function runOCR(){
+  if(ocrBusy)return;
+  if(!rect||rect.w<8||rect.h<8){say('請先緊貼 NET NAME 或 SUB-BIN 的值框選；不要把整個視窗一起框進去。',true);return;}
+  if(!target)return;
+  ocrBusy=true;
+  var fieldKey=target.classList.contains('netNameText')?'netNameText':'subbinText';
+  var pkg=null,firstCv=null,thumbUrl='';
+  try{
+   say('正在裁切並增強影像…',true);
+   pkg=extractRawCrop(false);
+   firstCv=buildOcrCanvas(pkg.rawRgb,enhanceMode,false,pkg.upScale);
+   thumbUrl=makeThumbDataUrl(firstCv);
+   // Release 12MP-48MP original photo & preview canvases BEFORE loading Tesseract WASM!
+   closeModal(true);
+   await releasePaddleEngine();
+
+   say('正在啟動 Tesseract OCR…',true);
+   var w=await getWorker();
+   var WL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-.'+(fieldKey==='subbinText'?' :/(),':'');
+   var primaryPsm=pkg.aspect>=2.8?'7':'6';
+   var altPsm=primaryPsm==='7'?'6':'7';
+   var altMode=enhanceMode==='binary'?'contrast':(enhanceMode==='original'?'contrast':'binary');
+   var cands=[],bestConf=0;
+
+   async function runPass(label,cv,psm){
+    try{
+     say('Tesseract 辨識中（'+label+'）…',true);
+     await w.setParameters({
+      tessedit_pageseg_mode:psm,
+      tessedit_char_whitelist:WL,
+      preserve_interword_spaces:'1',
+      user_defined_dpi:'300'
+     });
+     var res=await w.recognize(cv);
+     var txt=res&&res.data?res.data.text:'';
+     var conf=res&&res.data&&typeof res.data.confidence==='number'?res.data.confidence:0;
+     var line=cleanOcrText(txt,fieldKey);
+     if(line.length>0){cands.push({t:line,c:conf});if(conf>bestConf)bestConf=conf;}
+     return {t:line,c:conf};
+    }finally{
+     releaseCanvas(cv);
+    }
+   }
+
+   var p1Cv=firstCv;firstCv=null;
+   var p1=await runPass('主模式',p1Cv,primaryPsm);
+
+   // Early exit when first pass is already crisp & high-confidence (faster + lower mobile RAM).
+   var topKnown=p1.t?rankKnown(p1.t,fieldKey)[0]:null;
+   var strongFirst=p1.t.length>=4&&(p1.c>=(isMobile?86:90)||(p1.c>=80&&topKnown&&topKnown.ratio<=0.12));
+   if(!strongFirst){
+    var cv2=buildOcrCanvas(pkg.rawRgb,altMode,false,pkg.upScale);
+    await runPass(altMode==='binary'?'自適應二值化':'高對比備援',cv2,primaryPsm);
+   }
+   if(bestConf<72||!cands.length){
+    var blurBase=buildOcrCanvas(pkg.rawRgb,'gray',false,pkg.upScale);
+    var cv3=prepVariant(blurBase,0.6,true);
+    releaseCanvas(blurBase);
+    await runPass('去摩爾紋＋切換排版',cv3,altPsm);
+   }
+
+   // Vote: most frequent text wins; ties prefer underscores (NET NAME) or spaces (SUB-BIN) then higher confidence.
+   var cnt={};
+   function ck(t){return (fieldKey==='netNameText'?t.replace(/[_\s]+/g,''):t.replace(/\s+/g,'')).toUpperCase();}
+   cands.forEach(function(x){var k=ck(x.t);cnt[k]=(cnt[k]||0)+1;});
+   var top=0;Object.keys(cnt).forEach(function(k){if(cnt[k]>top)top=cnt[k];});
+   var pool=cands.filter(function(x){return cnt[ck(x.t)]===top;}).sort(function(a,b){
+    if(fieldKey==='netNameText'){
+     var ua=(a.t.match(/_/g)||[]).length,ub=(b.t.match(/_/g)||[]).length;
+     return (ub-ua)||(b.c-a.c);
+    }
+    var sa=(a.t.match(/ /g)||[]).length,sb=(b.t.match(/ /g)||[]).length;
+    return (sb-sa)||(b.c-a.c);
+   });
+   var candidate=pool.length?pool[0].t:'';
+   var merged={};
+   cands.forEach(function(x){
+    rankKnown(x.t,fieldKey).forEach(function(r){
+     if(!merged[r.text]||r.ratio<merged[r.text].ratio)merged[r.text]=r;
+    });
+   });
+   var ranks=Object.keys(merged).map(function(k){return merged[k];}).sort(function(a,b){return a.ratio-b.ratio;}).slice(0,3).filter(function(r){return r.ratio<=0.6;});
+   if(!candidate&&!ranks.length){
+    say('這次沒有取得可用文字。請緊貼文字重新框選，或切換「高對比／二值化」再試一次。');
+    if(lastOcrFile)showPick(fieldKey,'',[],0,thumbUrl);
+    return;
+   }
+   say('辨識完成（信心值 '+Math.round(bestConf)+'%）。請對照裁切圖核對後填入。');
+   showPick(fieldKey,candidate,ranks,bestConf,thumbUrl);
+  }catch(err){
+   closeModal(true);
+   say('OCR 失敗：'+(err&&err.message?err.message:String(err)));
+  }finally{
+   if(firstCv)releaseCanvas(firstCv);
+   if(pkg&&pkg.rawRgb)releaseCanvas(pkg.rawRgb);
+   // On mobile, immediately terminate Tesseract WASM worker to prevent iOS Safari Jetsam OOM on repeated scans.
+   if(isMobile)await releaseTesseractWorker();
+   ocrBusy=false;hideToast();
+  }
+ }
+
+ document.addEventListener('click',function(e){
+  var btn=e.target.closest&&e.target.closest('[data-ocr-target]');
+  if(!btn)return;
+  var card=btn.closest('.record');if(!card)return;
+  target=card.querySelector('.'+btn.getAttribute('data-ocr-target'));
+  showSource();
+ });
+ file.addEventListener('change',function(){var f=file.files&&file.files[0];file.value='';if(!f||!target)return;openCrop(f);});
+ lib.addEventListener('change',function(){var f=lib.files&&lib.files[0];lib.value='';if(!f||!target)return;openCrop(f);});
+})();
+</script>
+
+
+<script>
+/* V119: copy variant for iPhone Notes. Invisible zero-width spaces break its auto-detection of phone numbers / URLs.
+   The output box and the normal copy button stay clean. */
+(function(){
+ var Z='\u200B';
+ function antiLink(t){
+  return String(t)
+   .replace(/\d{5,}/g,function(m){return m.replace(/(\d{4})(?=\d)/g,'$1'+Z);})
+   .replace(/([A-Za-z0-9_])\.(?=[A-Za-z0-9])/g,'$1.'+Z);
+ }
+ window.__antiLink=antiLink;
+ async function copyText(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true;}}catch(e){}
+  try{var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);var ok=document.execCommand('copy');document.body.removeChild(ta);return ok;}catch(e){return false;}
+ }
+ var btn=document.getElementById('copyNotes'),notice=document.getElementById('copyNotice'),timer;
+ if(!btn)return;
+ btn.onclick=async function(){
+  var out=document.getElementById('output');
+  if(!out.value.trim()){notice.textContent='報告內容是空的，沒有可複製的文字。';notice.classList.add('show');return;}
+  var ok=await copyText(antiLink(out.value));
+  notice.textContent=ok?'✓ 已複製（備忘錄防連結版）。文字中含看不見的字元，貼到備忘錄用；要貼到聊天群或系統請用「複製全部」。':'複製失敗：請改用「複製全部」。';
+  notice.classList.add('show');clearTimeout(timer);timer=setTimeout(function(){notice.classList.remove('show');},7000);
+ };
+})();
+</script>
+</body></html>
