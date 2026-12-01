@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GAUR / BISON SN Report Generator V3</title>
+<title>GAUR / BISON SN Report Generator V4</title>
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#202124;background:#f4f6f8;--ui-scale:1}
 *{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:900px;margin:auto}
@@ -33,8 +33,8 @@ button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:650
 .stepRow.inlineFields>select.stepSelect{grid-column:3;grid-row:1;min-width:0;width:100%;flex:none;font-size:13px;padding:8px 5px}
 .stepRow.inlineFields>.resultToggle{grid-column:4;grid-row:1;min-width:82px;max-width:100%;padding:8px 6px;font-size:12px}
 .stepRow.inlineFields>button:last-child{grid-column:5;grid-row:1;padding:7px 3px;min-width:0}
-.stepRow.inlineFields>.reTarget,.stepRow.inlineFields>.ictTarget{grid-column:3/5;grid-row:2;min-width:0;width:100%!important;flex:none!important}
-.stepRow.inlineFields>.harnessVariant,.stepRow.inlineFields>.cableCustom,.stepRow.inlineFields>.partCustom,.stepRow.inlineFields>.partDetail{grid-column:3/5;grid-row:3;min-width:0;width:100%!important;flex:none!important}
+.stepRow.inlineFields>.reTarget,.stepRow.inlineFields>.ictTarget{grid-column:3/5;grid-row:auto;min-width:0;width:100%!important;flex:none!important}
+.stepRow.inlineFields>.harnessVariant,.stepRow.inlineFields>.cableCustom,.stepRow.inlineFields>.partCustom,.stepRow.inlineFields>.partDetail{grid-column:3/5;grid-row:auto;min-width:0;width:100%!important;flex:none!important}
 .stepRow.inlineFields>.reburnJtagOption{grid-column:3/5;grid-row:4}
 .stepRow.inlineFields>.ictCustom{grid-column:3/5;grid-row:3;min-width:0;width:100%!important;flex:none!important}.stepRow.inlineFields>.furtherDebug{grid-column:3/5;grid-row:4;justify-self:start}
 @media(max-width:600px){.stepRow.inlineFields{grid-template-columns:22px 30px minmax(0,1fr) auto 24px;gap:3px}.stepRow.inlineFields>.moveControls{width:30px}.stepRow.inlineFields>select.stepSelect{font-size:12px;padding:8px 3px}.stepRow.inlineFields>.resultToggle{min-width:80px;padding:8px 5px;font-size:11px}.stepRow.inlineFields>.reTarget,.stepRow.inlineFields>.ictTarget,.stepRow.inlineFields>.harnessVariant,.stepRow.inlineFields>.cableCustom,.stepRow.inlineFields>.partCustom,.stepRow.inlineFields>.partDetail{font-size:13px;padding:9px 7px}}
@@ -57,6 +57,24 @@ button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:650
 .stepRow.simpleResultMode>.resultToggle{grid-column:4;grid-row:1;display:block;min-width:76px;padding:8px 6px;font-size:12px}
 .stepRow.simpleResultMode>button:last-child{grid-column:5;grid-row:1;padding:7px 3px;min-width:0}
 .stepRow.simpleResultMode>.statusDetail{grid-column:3/5;grid-row:2;min-width:0;width:100%!important;flex:none!important}
+.stepRow.triResultMode{display:grid;grid-template-columns:25px 34px minmax(0,1fr) auto 30px;gap:5px;align-items:center}
+.stepRow.triResultMode>.stepNo{grid-column:1;grid-row:1}.stepRow.triResultMode>.moveControls{grid-column:2;grid-row:1;width:34px}
+.stepRow.triResultMode>select.stepSelect{grid-column:3;grid-row:1;min-width:0;width:100%;flex:none;font-size:13px;padding:8px 5px}
+.stepRow.triResultMode>.triResult{grid-column:4;grid-row:1;display:block!important;width:auto!important;min-width:118px;max-width:175px;font-size:12px;font-weight:650;padding:8px 28px 8px 8px!important;background-color:#dff4e5;color:#176b36;border-color:#8ac99d}
+.stepRow.triResultMode>.triResult.fail{background-color:#ffe3e3;color:#b42318;border-color:#f3a6a6}
+:root.dark .stepRow.triResultMode>.triResult{background-color:#164e35;color:#bbf7d0;border-color:#287447}
+:root.dark .stepRow.triResultMode>.triResult.fail{background-color:#5b2525;color:#fecaca;border-color:#991b1b}
+.stepRow.triResultMode>button:last-child{grid-column:5;grid-row:1;padding:7px 3px;min-width:0}
+.stepRow.triResultMode>.statusDetail{grid-column:3/5;grid-row:2;min-width:0;width:100%!important;flex:none!important}
+.stepRow.inlineFields>.ictRepairLabel{grid-column:3/5;grid-row:auto;font-size:12px;font-weight:650;color:#b42318;padding:2px 2px 0}
+:root.dark .stepRow.inlineFields>.ictRepairLabel{color:#fca5a5}
+@media(max-width:600px){
+ .stepRow.triResultMode{grid-template-columns:22px 28px minmax(0,1fr) auto 24px;gap:3px}
+ .stepRow.triResultMode>.moveControls{width:28px}
+ .stepRow.triResultMode>select.stepSelect{font-size:12px;padding:8px 3px}
+ .stepRow.triResultMode>.triResult{min-width:104px;max-width:146px;font-size:11px;padding:8px 24px 8px 5px!important}
+ .stepRow.triResultMode>.statusDetail{font-size:13px;padding:9px 7px}
+}
 @media(max-width:600px){
  .stepRow.partResultMode,.stepRow.simpleResultMode{grid-template-columns:22px 28px minmax(0,1fr) auto 24px;gap:3px}
  .stepRow.partResultMode>.moveControls,.stepRow.simpleResultMode>.moveControls{width:28px}
@@ -335,20 +353,29 @@ select:focus{outline:2px solid #3985df;outline-offset:1px}
 var records=document.getElementById('records');
 var templateHTML=document.getElementById('recordTemplate').innerHTML;
 var statusGroups=[
- {name:'檢查／測試',items:[
-  {label:'Check',result:'check_test'},
-  {label:'Test resistance',result:'resistance_test'}
+ {name:'外觀檢查',items:[
+  {label:'foreign object',result:'visual_part'},
+  {label:'pad damaged',result:'visual_part'},
+  {label:'damaged',result:'visual_part'},
+  {label:'solder bridge',result:'visual_part'},
+  {label:'solder ball',result:'visual_part'},
+  {label:'insufficient solder',result:'visual_part'},
+  {label:'lifted lead',result:'visual_part'},
+  {label:'shift',result:'visual_part'},
+  {label:'assembly issue',result:'visual_part'}
  ]},
- {name:'維修／處理',items:[
-  {label:'Retest JTAG',result:true},{label:'Reburn JTAG',result:true},{label:'Retest DFT',result:true},{label:'ICT',result:true},
-  {label:'Reassemble',result:'reassemble_part'},
-  {label:'Assemble',result:'assemble_part'},
-  {label:'Replace',result:'replace_part'},{label:'Need RE to change',result:'handoff_part'},{label:'Need RE to rework',result:'handoff_part'},
-  {label:'Need RE do ICT',result:'ict_handoff'},
-  {label:'Need RE to assemble',result:'assemble_handoff'}
+ {name:'檢查/測試',items:[
+  {label:'retested ICT',result:'retest_ict'},
+  {label:'retested JTAG',result:'retest_tri'},
+  {label:'retested FT',result:'retest_tri'},
+  {label:'already replaced',result:'part_action'}
  ]},
- {name:'其他',items:[
-  {label:'NTF',result:null},{label:'Need further debug',result:null},{label:'Check out',result:null},{label:'自訂輸入',result:'custom'}
+ {name:'結論',items:[
+  {label:'need RE to replace',result:'part_action'},
+  {label:'need RE to retest ICT',result:'part_action'},
+  {label:'to RE checkout',result:null},
+  {label:'stop analysis',result:null},
+  {label:'awaiting scrap',result:null}
  ]}
 ];
 var GB_JTAG_ERRORS=[
@@ -804,25 +831,24 @@ function buildGbFtOptGroups(){
 function isGbModel(modelVal){return /^(?:GAUR|BISON)\s*[:：]/i.test(String(modelVal||'').trim());}
 function isJtagStation(st){return st==='JTAG'||st==='R_JTAG';}
 function isFtStation(st){return st==='FT'||st==='R_FT';}
-function collectPassedParts(card){
- var found=[];
- function add(v){v=String(v||'').trim().replace(/\s+/g,' ');if(v&&!found.some(function(x){return x.toLowerCase()===v.toLowerCase();}))found.push(v);}
- card.querySelectorAll('.stepRow').forEach(function(r){
-  var sel=r.querySelector('.stepSelect');if(!sel||!sel.value||sel.value==='custom')return;
-  var ids=sel.value.split('_'),it=statusGroups[Number(ids[0])]&&statusGroups[Number(ids[0])].items[Number(ids[1])];if(!it)return;
-  var target=r.querySelector('.reTarget');if(!target)return;
-  if(it.result==='replace_part'&&r.querySelector('.replaceResult').dataset.state!=='pass')return;
-  if(it.result==='reassemble_part'&&r.querySelector('.reassembleResult').dataset.state!=='pass')return;
-  if(it.result!=='replace_part'&&it.result!=='reassemble_part')return;
-  var t=target.value,part='';
-  if(t==='Harness'){var hv=r.querySelector('.harnessVariant');part=(hv&&hv.value==='3 harness')?'3 harness':'harness'+(hv&&hv.value?' '+hv.value:'');}
-  else if(t==='Other')part=r.querySelector('.partCustom').value.trim();
-  else if(t==='Cable')part='Cable'+(r.querySelector('.cableCustom').value.trim()?' '+r.querySelector('.cableCustom').value.trim():'');
-  else part=t;
-  var detail=t==='Cable'?'':r.querySelector('.partDetail').value.trim();if(detail)part+=(part?' ':'')+detail;
-  add(part);
- });
- return found;
+function buildPartText(row){
+ var t=row.querySelector('.reTarget').value;
+ if(t==='Cable'){
+  var cableNo=row.querySelector('.cableCustom').value.trim();
+  return 'Cable'+(cableNo?' '+cableNo:'');
+ }
+ if(t==='Harness'){
+  var hType=row.querySelector('.harnessVariant').value;
+  var hDet=row.querySelector('.partDetail').value.trim();
+  var hBase=hType==='3 harness'?'3 harness':'harness'+(hType?' '+hType:'');
+  return hBase+(hDet?' '+hDet:'');
+ }
+ if(t==='Other'){
+  return row.querySelector('.partCustom').value.trim();
+ }
+ var det=row.querySelector('.partDetail').value.trim();
+ if(t&&det)return t+' '+det;
+ return t||det;
 }
 function addStep(card, presetValue){
  var row=document.createElement('div');row.className='stepRow';
@@ -840,153 +866,95 @@ function addStep(card, presetValue){
   for(var k=0;k<statusGroups[i].items.length;k++){
    var optItem=statusGroups[i].items[k];
    if(optItem.result==='custom')continue;
-   var op=document.createElement('option');op.value=i+'_'+k;op.textContent=optItem.label+(['replace_part','handoff_part','resistance_test','check_test','ict_handoff','reassemble_part','assemble_part','assemble_handoff'].indexOf(optItem.result)>=0?' …':'');og.appendChild(op);
+   var op=document.createElement('option');op.value=i+'_'+k;op.textContent=optItem.label+(['visual_part','retest_ict','part_action'].indexOf(optItem.result)>=0?' …':'');og.appendChild(op);
   }
   action.appendChild(og);
  }
- var result=document.createElement('button');result.type='button';result.className='resultToggle pass';result.textContent='Pass';result.style.display='none';result.dataset.state='pass';
+ var result=document.createElement('button');result.type='button';result.className='resultToggle pass';result.textContent='PASS';result.style.display='none';result.dataset.state='pass';
+ var triResult=document.createElement('select');triResult.className='triResult';triResult.style.display='none';
+ [['PASS','PASS'],['failed','failed'],['failed on same error','failed on same error']].forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];triResult.appendChild(o);});
  var custom=document.createElement('input');custom.className='stepCustom';custom.placeholder='直接輸入 Status 內容，或從上方改選預設動作…';custom.style.display='block';
- var statusDetail=document.createElement('input');statusDetail.className='statusDetail';statusDetail.placeholder='補充資訊（可留空）…';statusDetail.style.display='none';
+ var statusDetail=document.createElement('input');statusDetail.className='statusDetail';statusDetail.placeholder='補充資訊（可留空），例如 (1-15)…';statusDetail.style.display='none';
+ var ictRepairLabel=document.createElement('div');ictRepairLabel.className='ictRepairLabel';ictRepairLabel.textContent='→ to RE repair：選擇維修零件與位置（可留空）';ictRepairLabel.style.display='none';
  var reTarget=document.createElement('select');reTarget.className='reTarget';reTarget.style.display='none';
- var reTargetFirst=document.createElement('option');reTargetFirst.value='';reTargetFirst.textContent='選擇零件';reTarget.appendChild(reTargetFirst);
+ var reTargetFirst=document.createElement('option');reTargetFirst.value='';reTargetFirst.textContent='選擇零件（可留空）';reTarget.appendChild(reTargetFirst);
  var reTargets=['AMD','BMC','SWB','OSFP board','MGMT board','PDB','Cable','Harness','I/O board','MGMT TRAY','Other'];
  for(var rt=0;rt<reTargets.length;rt++){var ro=document.createElement('option');ro.value=reTargets[rt];ro.textContent=reTargets[rt]==='Harness'?'harness':reTargets[rt];reTarget.appendChild(ro);}
  var harnessVariant=document.createElement('select');harnessVariant.className='harnessVariant';harnessVariant.style.display='none';[['','選擇 Harness 型號'],['3 harness','3 harness'],['HAR002261','HAR002261'],['HAR002265','HAR002265'],['HAR002262','HAR002262']].forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];harnessVariant.appendChild(o);});
  var cableInput=document.createElement('input');cableInput.className='cableCustom';cableInput.placeholder='Cable 編號（可留空）…';cableInput.style.display='none';
  var partCustom=document.createElement('input');partCustom.className='partCustom';partCustom.placeholder='輸入零件名稱…';partCustom.style.display='none';
- var partDetail=document.createElement('input');partDetail.className='partDetail';partDetail.placeholder='補充位置／編號（可留空）…';partDetail.style.display='none';
- var reburnWrap=document.createElement('label');reburnWrap.className='reburnJtagOption';reburnWrap.style.display='none';reburnWrap.style.alignItems='center';reburnWrap.style.gap='5px';reburnWrap.style.whiteSpace='nowrap';reburnWrap.style.fontSize='12px';
- var reburnCheckbox=document.createElement('input');reburnCheckbox.type='checkbox';reburnCheckbox.className='reburnJtagCheckbox';reburnCheckbox.style.width='auto';reburnCheckbox.style.flex='0 0 auto';
- var reburnText=document.createElement('span');reburnText.textContent='and reburn JTAG';reburnWrap.appendChild(reburnCheckbox);reburnWrap.appendChild(reburnText);
- var reassembleResult=document.createElement('button');reassembleResult.type='button';reassembleResult.className='resultToggle reassembleResult pass';reassembleResult.textContent='Pass';reassembleResult.dataset.state='pass';reassembleResult.style.display='none';
- var replaceResult=document.createElement('button');replaceResult.type='button';replaceResult.className='resultToggle replaceResult';replaceResult.textContent='Pass';replaceResult.dataset.state='pass';replaceResult.style.display='none';
- var assembleResult=document.createElement('button');assembleResult.type='button';assembleResult.className='resultToggle assembleResult pass';assembleResult.textContent='Pass';assembleResult.dataset.state='pass';assembleResult.style.display='none';
- var resistanceName=document.createElement('input');resistanceName.className='resistanceName';resistanceName.placeholder='測試項目，例如 J16…';resistanceName.style.display='none';resistanceName.style.flex='1 1 150px';resistanceName.style.width='auto';
- var resistanceResult=document.createElement('select');resistanceResult.className='resistanceToggle resistanceResult';resistanceResult.style.display='none';resistanceResult.style.flex='0 0 82px';
- var resistanceOhms=document.createElement('input');resistanceOhms.className='resistanceOhms';resistanceOhms.type='text';resistanceOhms.inputMode='decimal';resistanceOhms.placeholder='阻值（Ω），例如 18';resistanceOhms.style.display='none';
- ['OK','Fail','Open'].forEach(function(v){var o=document.createElement('option');o.value=v.toLowerCase();o.textContent=v;resistanceResult.appendChild(o);});
- var checkPart=document.createElement('select');checkPart.className='checkPart';checkPart.style.display='none';var cp0=document.createElement('option');cp0.value='';cp0.textContent='選擇零件';checkPart.appendChild(cp0);reTargets.concat(['Cable / Harness','Leakage Sensor','J48 Sensor','Other']).filter(function(v,i,a){return a.indexOf(v)===i;}).forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;checkPart.appendChild(o);});
- var checkHarness=document.createElement('select');checkHarness.className='checkHarness';checkHarness.style.display='none';[['','選擇 Harness 型號'],['3 harness','3 harness'],['HAR002261','HAR002261'],['HAR002265','HAR002265'],['HAR002262','HAR002262']].forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];checkHarness.appendChild(o);});
- var checkName=document.createElement('input');checkName.className='checkName';checkName.placeholder='補充位置／編號（可留空）';checkName.style.display='none';checkName.style.flex='1 1 110px';checkName.style.width='auto';
- var checkResult=document.createElement('select');checkResult.className='resistanceToggle checkResult';checkResult.style.display='none';checkResult.style.flex='0 0 112px';
- ['OK','Fail','Missing'].forEach(function(v){var o=document.createElement('option');o.value=v.toLowerCase();o.textContent=v;checkResult.appendChild(o);});
- var ictTarget=document.createElement('select');ictTarget.className='ictTarget';ictTarget.style.display='none';ictTarget.style.flex='1 1 150px';ictTarget.style.width='auto';ictTarget.setAttribute('aria-label','選擇 ICT Board');
- var ictBoardFirst=document.createElement('option');ictBoardFirst.value='';ictBoardFirst.textContent='選擇 Board';ictTarget.appendChild(ictBoardFirst);
- ['AMD','BMC','SWB','OSFP board','MGMT board','PDB','I/O board'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;ictTarget.appendChild(o);});var ictOther=document.createElement('option');ictOther.value='__custom__';ictOther.textContent='自填入';ictTarget.appendChild(ictOther);
- var ictCustom=document.createElement('input');ictCustom.className='ictCustom';ictCustom.placeholder='自填 Board 名稱';ictCustom.style.display='none';ictCustom.style.flex='1 1 150px';ictCustom.style.width='auto';
- var furtherDebug=document.createElement('button');furtherDebug.type='button';furtherDebug.className='resultToggle furtherDebug';furtherDebug.textContent='Further debug: OFF';furtherDebug.dataset.state='off';furtherDebug.style.display='none';
+ var partDetail=document.createElement('input');partDetail.className='partDetail';partDetail.placeholder='補充位置／元件（可留空）…';partDetail.style.display='none';
  var remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='刪除此步驟';
  remove.onclick=function(){row.parentNode.removeChild(row);renumberSteps(card);};
- action.onchange=function(){
-  // Reset every conditional control when Status changes. Hidden values must not leak
-  // into another Status or reappear as stale blank fields after switching back.
-  custom.style.display='none';custom.value='';
-  statusDetail.style.display='none';statusDetail.value='';
-  result.style.display='none';result.dataset.state='pass';result.textContent='Pass';result.className='resultToggle pass';
-  assembleResult.style.display='none';assembleResult.dataset.state='pass';assembleResult.textContent='Pass';assembleResult.className='resultToggle assembleResult pass';
-  reTarget.style.display='none';reTarget.value='';
-  harnessVariant.style.setProperty('display','none','important');harnessVariant.value='';
-  cableInput.style.display='none';cableInput.value='';
-  partCustom.style.display='none';partCustom.value='';partCustom.placeholder='輸入零件名稱…';
-  partDetail.style.display='none';partDetail.value='';
-  reburnWrap.style.display='none';reburnCheckbox.checked=false;
-  replaceResult.style.display='none';replaceResult.dataset.state='pass';replaceResult.textContent='Pass';replaceResult.className='resultToggle replaceResult pass';
-  reassembleResult.style.display='none';reassembleResult.dataset.state='pass';reassembleResult.textContent='Pass';reassembleResult.className='resultToggle reassembleResult pass';
-  resistanceName.style.display='none';resistanceName.value='';resistanceResult.style.display='none';resistanceResult.value='ok';resistanceOhms.style.display='none';resistanceOhms.value='';
-  checkPart.style.display='none';checkPart.value='';checkHarness.style.setProperty('display','none','important');checkHarness.value='';checkName.style.display='none';checkName.value='';checkResult.style.display='none';checkResult.value='ok';
-  ictTarget.style.display='none';ictTarget.value='';ictCustom.style.display='none';ictCustom.value='';
-  furtherDebug.style.display='none';furtherDebug.dataset.state='off';furtherDebug.textContent='Further debug: OFF';furtherDebug.className='resultToggle furtherDebug';
-  row.classList.remove('resistanceMode','checkMode','inlineFields','ictMode','ictCustomMode','partResultMode','simpleResultMode');
-  if(action.value==='custom'){custom.style.display='block';return;}
-  if(!action.value)return;
-  var ids=action.value.split('_'),item=statusGroups[Number(ids[0])].items[Number(ids[1])];
-  // NTF 必須搭配 Check out：若尚未存在，程式自動新增第二筆 Status。
-  if(item.label==='NTF'){
-   var hasCheckOut=false;
-   card.querySelectorAll('.stepRow').forEach(function(existingRow){
-    if(existingRow===row)return;
-    var existingSelect=existingRow.querySelector('.stepSelect');
-    if(!existingSelect||!existingSelect.value||existingSelect.value==='custom')return;
-    var existingIds=existingSelect.value.split('_');
-    var existingItem=statusGroups[Number(existingIds[0])]&&statusGroups[Number(existingIds[0])].items[Number(existingIds[1])];
-    if(existingItem&&existingItem.label==='Check out')hasCheckOut=true;
-   });
-   if(!hasCheckOut&&!window.__backfilling){
-    var autoCheckOutRow=addStep(card);
-    autoCheckOutRow.dataset.autoNtfCheckOut='true';
-    var autoCheckOutSelect=autoCheckOutRow.querySelector('.stepSelect');
-    autoCheckOutSelect.value='2_2';
-    autoCheckOutSelect.dispatchEvent(new Event('change',{bubbles:true}));
-   }
-  }
-  if(item.result==='custom_text'){custom.style.display='block';custom.placeholder='補充內容…';}
-  if(item.result==='ict_handoff'){ictTarget.style.display='block';row.classList.add('inlineFields');furtherDebug.style.display='inline-block';furtherDebug.textContent='Further debug: OFF';furtherDebug.dataset.state='off';furtherDebug.className='resultToggle furtherDebug';}
-  if(item.result===true){if(item.label==='ICT'){ictTarget.style.display='block';row.classList.add('ictMode');}else if(item.label==='Retest JTAG'||item.label==='Reburn JTAG'||item.label==='Retest DFT'){row.classList.add('simpleResultMode');statusDetail.style.display='block';}result.style.display='inline-block';result.textContent='Pass';result.dataset.state='pass';result.className='resultToggle pass';}
-  if(item.result==='reassemble_part'){row.classList.add('partResultMode');reTarget.style.display='block';reassembleResult.style.display='inline-block';reassembleResult.dataset.state='pass';reassembleResult.textContent='Pass';reassembleResult.className='resultToggle reassembleResult pass';}
-  if(item.result==='assemble_part'){row.classList.add('partResultMode');reTarget.style.display='block';assembleResult.style.display='inline-block';assembleResult.dataset.state='pass';assembleResult.textContent='Pass';assembleResult.className='resultToggle assembleResult pass';}
-  if(item.result==='assemble_handoff'){row.classList.add('inlineFields');reTarget.style.display='block';partCustom.style.display='block';partCustom.placeholder='自填零件名稱（可留空）…';}
-  if(item.result==='replace_part'){row.classList.add('partResultMode');reTarget.style.display='block';replaceResult.style.display='inline-block';replaceResult.textContent='Pass';replaceResult.dataset.state='pass';replaceResult.className='resultToggle replaceResult pass';}
-  if(item.result==='handoff_part'||item.result==='assemble_handoff'){
-   row.classList.add('inlineFields');reTarget.style.display='block';
-   var passed=collectPassedParts(card);
-   if(passed.length){
-    // 先將第一個 Pass 零件對應到選單；其餘零件與位置完整保留在補充欄位。
-    var knownParts=['AMD','BMC','SWB','OSFP board','MGMT board','PDB','Cable','Harness','I/O board'];
-    var selectedPart='', selectedDetail='', unmatched=[];
-    passed.forEach(function(sourcePart){
-     var matchedPart='';
-     for(var pi=0;pi<knownParts.length;pi++){
-      var kp=knownParts[pi];
-      var normalizedSource=sourcePart.toLowerCase().indexOf('3 harness')===0?'harness 3 harness'+sourcePart.slice(9):sourcePart;
-      if(normalizedSource.toLowerCase()===kp.toLowerCase() || normalizedSource.toLowerCase().indexOf(kp.toLowerCase()+' ')===0){matchedPart=kp;var suffix=normalizedSource.slice(kp.length).trim();if(!selectedPart){selectedPart=kp;if(suffix)selectedDetail=suffix;}else{unmatched.push(sourcePart);}break;}
-     }
-     if(!matchedPart)unmatched.push(sourcePart);
-    });
-    if(selectedPart){
-     reTarget.value=selectedPart;
-     reTarget.dispatchEvent(new Event('change',{bubbles:true}));
-     if(selectedPart==='Harness'){var hsm=selectedDetail.match(/^(3 harness|HAR002261|HAR002265|HAR002262)\b\s*(.*)$/i);if(hsm){harnessVariant.value=hsm[1].toUpperCase()==='3 HARNESS'?'3 harness':hsm[1].toUpperCase();selectedDetail=hsm[2];}}
-     var extras=[selectedDetail].concat(unmatched).filter(Boolean);
-     partDetail.value=extras.join('; ');
-    }else{
-     reTarget.value='Other';
-     reTarget.dispatchEvent(new Event('change',{bubbles:true}));
-     partCustom.value=passed.join(', ');
-     partCustom.style.display='block';
-     partCustom.placeholder='已帶入前面 Pass 的零件，可自行修改…';
-    }
-   }
-  }
-  if(item.result==='resistance_test'){row.classList.add('resistanceMode');resistanceName.style.display='block';resistanceResult.style.display='block';resistanceResult.value='ok';resistanceOhms.style.display='none';resistanceOhms.value='';}
-  if(item.result==='check_test'){row.classList.add('checkMode');checkPart.style.display='block';checkName.style.display='block';checkResult.style.display='block';checkResult.value='ok';}
-  // 切換維修動作後，若零件仍選 Harness/Cable，重新顯示對應型號或編號欄位。
-  if(reTarget.value){reTarget.dispatchEvent(new Event('change',{bubbles:true}));}
- };
- resistanceResult.onchange=function(){resistanceOhms.style.display=resistanceResult.value==='fail'?'block':'none';if(resistanceResult.value!=='fail')resistanceOhms.value='';};
- checkPart.onchange=function(){checkHarness.style.setProperty('display',checkPart.value==='Harness'?'block':'none','important');if(checkPart.value!=='Harness')checkHarness.value='';};
- reTarget.onchange=function(){
-  var chosen=action.value?statusGroups[Number(action.value.split('_')[0])].items[Number(action.value.split('_')[1])]:null;
-  var usesPartFields=chosen&&['replace_part','reassemble_part','assemble_part','handoff_part','assemble_handoff'].indexOf(chosen.result)>=0;
-  if(!usesPartFields){cableInput.style.display='none';harnessVariant.style.setProperty('display','none','important');partCustom.style.display='none';partDetail.style.display='none';reburnWrap.style.display='none';return;}
-  if(chosen&&chosen.result==='assemble_handoff'){partCustom.placeholder='自填零件名稱（可留空）…';}
+ function getCurrentItem(){
+  if(!action.value||action.value==='custom')return null;
+  var ids=action.value.split('_');
+  return statusGroups[Number(ids[0])]&&statusGroups[Number(ids[0])].items[Number(ids[1])]||null;
+ }
+ function hidePartFields(){
+  ictRepairLabel.style.display='none';
+  reTarget.style.display='none';
+  harnessVariant.style.setProperty('display','none','important');
+  cableInput.style.display='none';
+  partCustom.style.display='none';
+  partDetail.style.display='none';
+ }
+ function syncPartFields(){
+  var chosen=getCurrentItem();
+  var active=chosen&&(chosen.result==='visual_part'||chosen.result==='part_action'||(chosen.result==='retest_ict'&&result.dataset.state==='fail'));
+  if(!active){hidePartFields();return;}
+  ictRepairLabel.style.display=(chosen.result==='retest_ict'&&result.dataset.state==='fail')?'block':'none';
+  reTarget.style.display='block';
   cableInput.style.display=reTarget.value==='Cable'?'block':'none';
   if(reTarget.value==='Harness'){harnessVariant.style.setProperty('display','block','important');}else{harnessVariant.style.setProperty('display','none','important');}
   partCustom.style.display=reTarget.value==='Other'?'block':'none';
-  partDetail.style.display=(reTarget.value && reTarget.value!=='Other' && reTarget.value!=='Cable')?'block':'none';
-  if(chosen&&chosen.label==='Need RE to change'){
-   reburnWrap.style.display='inline-flex';
-   var boardParts=['AMD','BMC','SWB','OSFP board','MGMT board','PDB','I/O board'];
-   reburnCheckbox.checked=boardParts.indexOf(reTarget.value)>=0;
-  }else{reburnWrap.style.display='none';reburnCheckbox.checked=false;}
+  partDetail.style.display=(reTarget.value!=='Other'&&reTarget.value!=='Cable')?'block':'none';
+ }
+ function syncTriStyle(){
+  triResult.classList.toggle('fail',triResult.value!=='PASS');
+ }
+ action.onchange=function(){
+  custom.style.display='none';custom.value='';
+  statusDetail.style.display='none';statusDetail.value='';
+  result.style.display='none';result.dataset.state='pass';result.textContent='PASS';result.className='resultToggle pass';
+  triResult.style.display='none';triResult.value='PASS';syncTriStyle();
+  reTarget.value='';harnessVariant.value='';cableInput.value='';partCustom.value='';partDetail.value='';
+  hidePartFields();
+  row.classList.remove('inlineFields','triResultMode','simpleResultMode');
+  if(action.value==='custom'){custom.style.display='block';return;}
+  var item=getCurrentItem();
+  if(!item)return;
+  if(item.result==='visual_part'){
+   row.classList.add('inlineFields');
+   partDetail.placeholder='補充位置／元件（可留空），例如 U55…';
+   syncPartFields();
+  }else if(item.result==='retest_ict'){
+   row.classList.add('inlineFields');
+   result.style.display='inline-block';
+   result.dataset.state='pass';result.textContent='PASS';result.className='resultToggle pass';
+   partDetail.placeholder='補充維修位置／元件（可留空）…';
+   syncPartFields();
+  }else if(item.result==='retest_tri'){
+   row.classList.add('triResultMode');
+   triResult.style.display='block';triResult.value='PASS';syncTriStyle();
+   statusDetail.style.display='block';
+   statusDetail.placeholder='補充資訊（可留空），例如 (1-15)…';
+  }else if(item.result==='part_action'){
+   row.classList.add('inlineFields');
+   partDetail.placeholder='補充位置／編號（可留空）…';
+   syncPartFields();
+  }
  };
- result.onclick=function(){result.dataset.state=result.dataset.state==='pass'?'fail':'pass';result.textContent=result.dataset.state==='pass'?'Pass':'Fail';result.className='resultToggle '+(result.dataset.state==='pass'?'pass':'fail');};
- 
- ictTarget.onchange=function(){var isCustom=ictTarget.value==='__custom__';ictCustom.style.display=isCustom?'block':'none';row.classList.toggle('ictCustomMode',isCustom);if(!isCustom)ictCustom.value='';};
- furtherDebug.onclick=function(){furtherDebug.dataset.state=furtherDebug.dataset.state==='on'?'off':'on';furtherDebug.textContent='Further debug: '+(furtherDebug.dataset.state==='on'?'ON':'OFF');furtherDebug.className='resultToggle furtherDebug '+furtherDebug.dataset.state;};
- assembleResult.onclick=function(){assembleResult.dataset.state=assembleResult.dataset.state==='pass'?'still_failed':'pass';assembleResult.textContent=assembleResult.dataset.state==='pass'?'Pass':'Still Failed';assembleResult.className='resultToggle assembleResult '+(assembleResult.dataset.state==='pass'?'pass':'fail');};
- reassembleResult.onclick=function(){reassembleResult.dataset.state=reassembleResult.dataset.state==='pass'?'still_failed':'pass';reassembleResult.textContent=reassembleResult.dataset.state==='pass'?'Pass':'Still Failed';reassembleResult.className='resultToggle reassembleResult '+(reassembleResult.dataset.state==='pass'?'pass':'fail');};
- replaceResult.onclick=function(){replaceResult.dataset.state=replaceResult.dataset.state==='pass'?'still_failed':'pass';replaceResult.textContent=replaceResult.dataset.state==='pass'?'Pass':'Still Failed';replaceResult.className='resultToggle replaceResult '+(replaceResult.dataset.state==='pass'?'pass':'fail');};
- row.appendChild(no);row.appendChild(moveControls);row.appendChild(action);row.appendChild(result);row.appendChild(custom);row.appendChild(statusDetail);row.appendChild(reTarget);row.appendChild(harnessVariant);row.appendChild(cableInput);row.appendChild(partCustom);row.appendChild(partDetail);row.appendChild(reburnWrap);row.appendChild(reassembleResult);row.appendChild(replaceResult);row.appendChild(assembleResult);row.appendChild(resistanceName);row.appendChild(resistanceResult);row.appendChild(resistanceOhms);row.appendChild(checkPart);row.appendChild(checkHarness);row.appendChild(checkName);row.appendChild(checkResult);row.appendChild(ictTarget);row.appendChild(ictCustom);row.appendChild(furtherDebug);row.appendChild(remove);
+ reTarget.onchange=syncPartFields;
+ triResult.onchange=syncTriStyle;
+ result.onclick=function(){
+  var nextPass=result.dataset.state!=='pass';
+  result.dataset.state=nextPass?'pass':'fail';
+  result.textContent=nextPass?'PASS':'Fail';
+  result.className='resultToggle '+(nextPass?'pass':'fail');
+  syncPartFields();
+ };
+ row.appendChild(no);row.appendChild(moveControls);row.appendChild(action);row.appendChild(result);row.appendChild(triResult);row.appendChild(custom);row.appendChild(statusDetail);row.appendChild(ictRepairLabel);row.appendChild(reTarget);row.appendChild(harnessVariant);row.appendChild(cableInput);row.appendChild(partCustom);row.appendChild(partDetail);row.appendChild(remove);
  card.querySelector('.statusSteps').appendChild(row);renumberSteps(card);
  if(presetValue){action.value=presetValue;action.dispatchEvent(new Event('change',{bubbles:true}));}
  else{action.value='custom';custom.style.display='block';}
@@ -1120,10 +1088,8 @@ function updateErrorOptionsForStation(card){
 
 function normalizeRepairText(value){
  var text=String(value||'').trim().replace(/\s+/g,' ');
- var corrections={swep:'Swap',swpe:'Swap',swapp:'Swap',reburm:'Reburn',reburnn:'Reburn',mgmt:'MGMT',osfp:'OSFP',jtag:'JTAG',dft:'DFT',bmc:'BMC',swb:'SWB',pdb:'PDB',ssd:'SSD',ict:'ICT',ntf:'NTF'};
+ var corrections={swep:'Swap',swpe:'Swap',swapp:'Swap',reburm:'Reburn',reburnn:'Reburn',mgmt:'MGMT',osfp:'OSFP',jtag:'JTAG',ft:'FT',dft:'DFT',bmc:'BMC',swb:'SWB',pdb:'PDB',ssd:'SSD',ict:'ICT',amd:'AMD'};
  text=text.replace(/\b[A-Za-z]+\b/g,function(word){var fixed=corrections[word.toLowerCase()];return fixed||word;});
- text=text.replace(/\bpass\b/gi,'Pass').replace(/\bfail\b/gi,'Fail').replace(/\bmissing\b/gi,'Missing');
- if(text) text=text.charAt(0).toUpperCase()+text.slice(1);
  return text;
 }
 function addRecord(skipInitialStep){
@@ -1190,66 +1156,29 @@ function makeReport(){
    var row=stepRows[j],sel=row.querySelector('.stepSelect'),step='',item=null;
    if(sel.value==='custom')step=row.querySelector('.stepCustom').value.trim();
    else if(sel.value){
-    var ids=sel.value.split('_');item=statusGroups[Number(ids[0])].items[Number(ids[1])];
-    if(item.result==='custom_text'){var detail=row.querySelector('.stepCustom').value.trim();step=item.label+(detail?' - '+detail:'');}
-    else if(item.result==='ict_handoff'){var ict=row.querySelector('.ictTarget').value==='__custom__'?row.querySelector('.ictCustom').value.trim():row.querySelector('.ictTarget').value;var debugOn=row.querySelector('.furtherDebug').dataset.state==='on';step='Need RE do '+ict+' ICT'+(debugOn?' or need further debug':'');}
-    else if(item.result===true)step=item.label+(item.label==='Retest JTAG'||item.label==='Reburn JTAG'||item.label==='Retest DFT'?(row.querySelector('.statusDetail').value.trim()?' '+row.querySelector('.statusDetail').value.trim():''):'')+(item.label==='ICT'&&(row.querySelector('.ictTarget').value==='__custom__'?row.querySelector('.ictCustom').value.trim():row.querySelector('.ictTarget').value)?' '+(row.querySelector('.ictTarget').value==='__custom__'?row.querySelector('.ictCustom').value.trim():row.querySelector('.ictTarget').value):'')+' '+(row.querySelector('.resultToggle').dataset.state==='pass'?'passed':'failed');
-    else if(item.result==='resistance_test'){
-     var testName=row.querySelector('.resistanceName').value.trim();
-     var testResult=row.querySelector('.resistanceToggle').value;
-     var ohms=row.querySelector('.resistanceOhms').value.trim();
-     step=(testName)?'Test '+testName+' resistance '+(testResult==='open'?'Open':(testResult==='ok'?'OK':'Fail'+(ohms?' ('+ohms+' Ω)':''))):'';
-    }else if(item.result==='check_test'){
-     var checkPartValue=row.querySelector('.checkPart').value;
-     var checkDetail=row.querySelector('.checkName').value.trim();
-     var checkHarnessValue=row.querySelector('.checkHarness').value;var checkText=checkPartValue==='Other'?checkDetail:[checkPartValue==='Harness'?(checkHarnessValue||'Harness'):checkPartValue,checkDetail].filter(Boolean).join(' ');
-     var checkState=row.querySelector('.checkResult').value;
-     step=checkText?'Check '+checkText+' '+(checkState==='missing'?'Missing':(checkState==='ok'?'OK':'Fail')):'';
-    }else if(item.result==='assemble_handoff'){
-     var assembleTarget=row.querySelector('.reTarget').value;
-     var assembleCustom=row.querySelector('.partCustom').value.trim();
-     var assembleDetail=row.querySelector('.partDetail').value.trim();
-     var assembleCable=row.querySelector('.cableCustom').value.trim();
-     var assemblePart=assembleTarget==='Other'?assembleCustom:(assembleTarget==='Cable'?('Cable'+(assembleCable?' '+assembleCable:'')):(assembleTarget==='Harness'?((row.querySelector('.harnessVariant').value==='3 harness'?'3 harness':'harness'+(row.querySelector('.harnessVariant').value?' '+row.querySelector('.harnessVariant').value:''))+(assembleDetail?' '+assembleDetail:'')):(assembleTarget+(assembleDetail?' '+assembleDetail:''))));
-     step=assemblePart?'Need RE to assemble '+assemblePart:'';
-    }else if(item.result==='assemble_part'){
-     var assembleTargetValue=row.querySelector('.reTarget').value;
-     var assemblePartDetail=row.querySelector('.partDetail').value.trim();
-     var assembleCableNo=row.querySelector('.cableCustom').value.trim();
-     var assembleHarnessType=row.querySelector('.harnessVariant').value;
-     var assembleOther=row.querySelector('.partCustom').value.trim();
-     var assembleText=assembleTargetValue==='Cable'?'Cable'+(assembleCableNo?' '+assembleCableNo:''):
-      assembleTargetValue==='Harness'?(assembleHarnessType==='3 harness'?'3 harness':'harness'+(assembleHarnessType?' '+assembleHarnessType:''))+(assemblePartDetail?' '+assemblePartDetail:''):
-      assembleTargetValue==='Other'?assembleOther:assembleTargetValue+(assemblePartDetail?' '+assemblePartDetail:'');
-     step=assembleText?'Assemble '+assembleText+' - '+(row.querySelector('.assembleResult').dataset.state==='pass'?'Pass':'Still Failed'):'';
-    }else if(item.result==='reassemble_part'){ 
-     var reTargetValue=row.querySelector('.reTarget').value;
-     if(reTargetValue==='Cable'){
-      var cableNo=row.querySelector('.cableCustom').value.trim();
-      step='Reassemble cable'+(cableNo?' '+cableNo:'')+' - '+(row.querySelector('.reassembleResult').dataset.state==='pass'?'Pass':'Still Failed');
-     }else if(reTargetValue==='Harness'){
-      var harnessDetail=row.querySelector('.partDetail').value.trim();var harnessType=row.querySelector('.harnessVariant').value;
-      step='Reassemble '+(harnessType==='3 harness'?'3 harness':'harness'+(harnessType?' '+harnessType:''))+(harnessDetail?' '+harnessDetail:'')+' - '+(row.querySelector('.reassembleResult').dataset.state==='pass'?'Pass':'Still Failed');
-     }else if(reTargetValue==='Other'){
-      var otherPart=row.querySelector('.partCustom').value.trim();
-      step=otherPart?'Reassemble '+otherPart+' - '+(row.querySelector('.reassembleResult').dataset.state==='pass'?'Pass':'Still Failed'):'';
-     }else if(reTargetValue){
-      var reDetail=row.querySelector('.partDetail').value.trim();
-      step='Reassemble '+reTargetValue+(reDetail?' '+reDetail:'')+' - '+(row.querySelector('.reassembleResult').dataset.state==='pass'?'Pass':'Still Failed');
+    var ids=sel.value.split('_');item=statusGroups[Number(ids[0])]&&statusGroups[Number(ids[0])].items[Number(ids[1])];
+    if(item){
+     if(item.result==='visual_part'){
+      var vp=buildPartText(row);
+      step=vp?(item.label+': '+vp):item.label;
+     }else if(item.result==='retest_ict'){
+      if(row.querySelector('.resultToggle').dataset.state==='pass'){
+       step='retested ICT PASS';
+      }else{
+       var ictRepairPart=buildPartText(row);
+       step='retested ICT failed, to RE repair'+(ictRepairPart?' '+ictRepairPart:'');
+      }
+     }else if(item.result==='retest_tri'){
+      var det=row.querySelector('.statusDetail').value.trim();
+      var triVal=row.querySelector('.triResult').value||'PASS';
+      step=item.label+(det?' '+det:'')+' '+triVal;
+     }else if(item.result==='part_action'){
+      var pa=buildPartText(row);
+      step=item.label+(pa?' '+pa:'');
+     }else{
+      step=item.label;
      }
-    }else if(item.result==='replace_part'||item.result==='handoff_part'){
-     var target=row.querySelector('.reTarget').value;
-     var replaceSuffix=item.result==='replace_part'?' - '+(row.querySelector('.replaceResult').dataset.state==='pass'?'Pass':'Still Failed'):'';
-     if(target==='Harness'){
-      var hType=row.querySelector('.harnessVariant').value;var hDetail=row.querySelector('.partDetail').value.trim();step=item.label+' '+(hType==='3 harness'?'3 harness':'harness'+(hType?' '+hType:''))+(hDetail?' '+hDetail:'')+replaceSuffix+(item.label==='Need RE to change'&&row.querySelector('.reburnJtagCheckbox').checked?' and reburn JTAG':'');
-     }else if(target==='Cable'){
-      var cable=row.querySelector('.cableCustom').value.trim();
-      step=item.label+' cable'+(cable?' '+cable:'')+replaceSuffix+(item.label==='Need RE to change'&&row.querySelector('.reburnJtagCheckbox').checked?' and reburn JTAG':'');
-     }else if(target==='Other'){
-      var part=row.querySelector('.partCustom').value.trim();
-      step=part?item.label+' '+part+replaceSuffix+(item.label==='Need RE to change'&&row.querySelector('.reburnJtagCheckbox').checked?' and reburn JTAG':''):'';
-     }else if(target){var detail=row.querySelector('.partDetail').value.trim();step=item.label+' '+target+(detail?' '+detail:'')+replaceSuffix+(item.label==='Need RE to change'&&row.querySelector('.reburnJtagCheckbox').checked?' and reburn JTAG':'');}
-    }else step=item.label+(item.defaultText?' '+item.defaultText:'');
+    }
    }
    if(step){step=normalizeRepairText(step);steps.push(step);}
   }
@@ -1442,6 +1371,7 @@ function parseOutputInner(){
    function setTarget(target){
     var rt=row.querySelector('.reTarget');
     var normalized=String(target||'').trim();
+    if(!normalized)return true;
     var harnessMatch=normalized.match(/^(?:3\s+harness|harness(?:\s+(HAR\d+))?)(?:\s+(.*))?$/i);
     if(harnessMatch){
      rt.value='Harness';rt.dispatchEvent(new Event('change',{bubbles:true}));
@@ -1456,34 +1386,50 @@ function parseOutputInner(){
     var knownOpts=Array.from(rt.options).filter(function(o){return o.value&&['Other','Harness','Cable'].indexOf(o.value)<0;}).sort(function(a,b){return b.value.length-a.value.length;});
     var prefixOpt=knownOpts.find(function(o){var lo=normalized.toLowerCase(),ov=o.value.toLowerCase();return lo===ov||lo.indexOf(ov+' ')===0;});
     if(prefixOpt){rt.value=prefixOpt.value;rt.dispatchEvent(new Event('change',{bubbles:true}));var tailTxt=normalized.slice(prefixOpt.value.length).trim();if(tailTxt)row.querySelector('.partDetail').value=tailTxt;return true;}
-    var found=Array.from(rt.options).find(function(o){return o.value.toLowerCase()===normalized.toLowerCase();});
+    var found=Array.from(rt.options).find(function(o){return o.value&&o.value.toLowerCase()===normalized.toLowerCase();});
     if(found){rt.value=found.value;rt.dispatchEvent(new Event('change',{bubbles:true}));return true;}
-    rt.value='Other';rt.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.partCustom').value=normalized;return false;
+    rt.value='';rt.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.partDetail').value=normalized;return true;
    }
-   function setPartTarget(t){var cm=String(t||'').trim().match(/^cable(?:\s+(.*))?$/i);if(cm){setTarget('Cable');row.querySelector('.cableCustom').value=cm[1]||'';return true;}return setTarget(t);}
+   function setPartTarget(t){
+    var s=String(t||'').trim();if(!s)return true;
+    var cm=s.match(/^cable(?:\s+(.*))?$/i);
+    if(cm){var rt=row.querySelector('.reTarget');rt.value='Cable';rt.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.cableCustom').value=cm[1]||'';return true;}
+    return setTarget(s);
+   }
    var m;
-   // Common pass/fail test actions.
-   if((m=st.match(/^Check\s+(.+?)\s+(OK|Fail|Missing)(?:\s+.*)?$/i))){
-    choose('Check');var checkRaw=m[1].trim(),cp=row.querySelector('.checkPart'),cpMatch=Array.from(cp.options).find(function(o){return o.value&&o.value!=='Other'&&checkRaw.toLowerCase().startsWith(o.value.toLowerCase()+' ');});if(cpMatch){cp.value=cpMatch.value;var checkTail=checkRaw.slice(cpMatch.value.length).trim();if(cp.value==='Harness'){var hm=checkTail.match(/^(3 harness|HAR002261|HAR002265|HAR002262)\b\s*(.*)$/i);if(hm){cp.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.checkHarness').value=hm[1].toUpperCase()==='3 HARNESS'?'3 harness':hm[1].toUpperCase();checkTail=hm[2]||'';}}row.querySelector('.checkName').value=checkTail;}else{cp.value='Other';row.querySelector('.checkName').value=checkRaw;}cp.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.checkResult').value=m[2].toLowerCase();matched=true;
-   }else if((m=st.match(/^Test\s+(.+?)\s+resistance\s+(OK|Fail|Open)(?:\s*\((.*?)\s*Ω?\))?$/i))){
-    choose('Test resistance');row.querySelector('.resistanceName').value=m[1].trim();row.querySelector('.resistanceResult').value=m[2].toLowerCase();if(m[2].toLowerCase()==='fail'&&m[3]){row.querySelector('.resistanceOhms').style.display='block';row.querySelector('.resistanceOhms').value=m[3].replace(/\s*Ω$/,'').trim();}matched=true;
-   }else if((m=st.match(/^Need RE to assemble\s+(.+)$/i))){choose('Need RE to assemble');setPartTarget(m[1].trim());matched=true;
-   }else if((m=st.match(/^Need RE to (change|rework)\s+(.+?)(?:\s+and\s+reburn\s+JTAG)?$/i))){choose(m[1].toLowerCase()==='change'?'Need RE to change':'Need RE to rework');setPartTarget(m[2].trim());if(m[1].toLowerCase()==='change'){var rbj=row.querySelector('.reburnJtagCheckbox');rbj.checked=/\s+and\s+reburn\s+JTAG$/i.test(st);row.querySelector('.reburnJtagOption').style.display='inline-flex';}matched=true;
-   }else if((m=st.match(/^(Reassemble|Assemble|Replace)\s+(.+?)(?:\s+-\s*(Pass|Still Failed))?$/i))){
-    var pLabel=m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase();
-    choose(pLabel);setPartTarget(m[2].trim());
-    var pCls=pLabel==='Replace'?'replaceResult':(pLabel==='Assemble'?'assembleResult':'reassembleResult');
-    if(m[3]){var pBtn=row.querySelector('.'+pCls),pPass=m[3].toLowerCase()==='pass';pBtn.dataset.state=pPass?'pass':'still_failed';pBtn.textContent=pPass?'Pass':'Still Failed';pBtn.className='resultToggle '+pCls+' '+(pPass?'pass':'fail');}
+   if(/^retested?\s+ICT\s+PASS$/i.test(st)){
+    choose('retested ICT');matched=true;
+   }else if((m=st.match(/^retested?\s+ICT\s+fail(?:ed)?(?:[,\s]+to\s+RE\s+repair(?:\s+(.*))?)?$/i))){
+    choose('retested ICT');
+    row.querySelector('.resultToggle').click();
+    if(m[1]&&m[1].trim())setPartTarget(m[1].trim());
     matched=true;
-   }else if((m=st.match(/^(Retest JTAG|Reburn JTAG|Retest DFT|ICT)\s+(?:still\s+)?(?:power on\s+)?(pass(?:ed)?|fail(?:ed)?)$/i))){var lab1=/^ict$/i.test(m[1])?'ICT':(/^retest\s+jtag$/i.test(m[1])?'Retest JTAG':(/^retest/i.test(m[1])?'Retest DFT':'Reburn JTAG'));choose(lab1);var tog=row.querySelector('.resultToggle');var isPass=/^pass/i.test(m[2]);tog.dataset.state=isPass?'pass':'fail';tog.textContent=isPass?'Pass':'Fail';tog.className='resultToggle '+(isPass?'pass':'fail');matched=true;
-   }else if((m=st.match(/^(Retest JTAG|Reburn JTAG|Retest DFT|ICT)\s*(.+?)\s+(pass(?:ed)?|fail(?:ed)?)$/i))){
-    var lab2=/^ict$/i.test(m[1])?'ICT':(/^retest\s+jtag$/i.test(m[1])?'Retest JTAG':(/^retest/i.test(m[1])?'Retest DFT':'Reburn JTAG'));choose(lab2);var det2=m[2].trim();
-    if(lab2==='ICT'){var is2=row.querySelector('.ictTarget');var bo=Array.from(is2.options).find(function(o){return o.value&&o.value!=='__custom__'&&o.value.toLowerCase()===det2.toLowerCase();});if(bo){is2.value=bo.value;}else{is2.value='__custom__';is2.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.ictCustom').value=det2;}}
-    else row.querySelector('.statusDetail').value=det2;
-    var tog2=row.querySelector('.resultToggle'),ps2=/^pass/i.test(m[3]);tog2.dataset.state=ps2?'pass':'fail';tog2.textContent=ps2?'Pass':'Fail';tog2.className='resultToggle '+(ps2?'pass':'fail');matched=true;
-   }else if((m=st.match(/^Reassembly\s+(.+?)\s+(?:still\s+)?fail(?:ed)?$/i))){choose('Reassemble');setTarget(m[1].trim());matched=true;
-   }else if(/^(NTF|Need further debug|Check\s*out)$/i.test(st)){var fixedLab=/^check\s*out$/i.test(st)?'Check out':(/^ntf$/i.test(st)?'NTF':'Need further debug');choose(fixedLab);matched=true;
-   }else if((m=st.match(/^Need RE do\s+(.+?)\s+ICT(?:\s+or need further debug)?$/i))){choose('Need RE do ICT');var ictSel=row.querySelector('.ictTarget'),ictVal=m[1].trim();if(Array.from(ictSel.options).some(function(o){return o.value===ictVal;}))ictSel.value=ictVal;else{ictSel.value='__custom__';row.querySelector('.ictCustom').style.display='block';row.querySelector('.ictCustom').value=ictVal;}if(/or need further debug/i.test(st)){var fd=row.querySelector('.furtherDebug');fd.dataset.state='on';fd.textContent='Further debug: ON';}matched=true;
+   }else if((m=st.match(/^retested?\s+(JTAG|FT)(?:\s+(.+?))?\s+(PASS|failed\s+on\s+same(?:\s+error)?|fail(?:ed)?)$/i))){
+    var testLab=m[1].toUpperCase()==='JTAG'?'retested JTAG':'retested FT';
+    choose(testLab);
+    if(m[2]&&m[2].trim())row.querySelector('.statusDetail').value=m[2].trim();
+    var triSel=row.querySelector('.triResult');
+    var rRaw=m[3].toLowerCase();
+    triSel.value=/^pass$/i.test(rRaw)?'PASS':(/same/i.test(rRaw)?'failed on same error':'failed');
+    triSel.dispatchEvent(new Event('change',{bubbles:true}));
+    matched=true;
+   }else if((m=st.match(/^(already\s+replaced|need\s+RE\s+to\s+replace|need\s+RE\s+to\s+retest\s+ICT)(?:\s+(.*))?$/i))){
+    var actLow=m[1].toLowerCase().replace(/\s+/g,' ');
+    var actLab=actLow==='already replaced'?'already replaced':(actLow==='need re to replace'?'need RE to replace':'need RE to retest ICT');
+    choose(actLab);
+    if(m[2]&&m[2].trim())setPartTarget(m[2].trim());
+    matched=true;
+   }else if(/^(?:to\s+RE\s+checkout|check\s*out|checkout)$/i.test(st)){
+    choose('to RE checkout');matched=true;
+   }else if(/^(?:stop\s+analysis|awaiting\s+scrap)$/i.test(st)){
+    choose(/^stop/i.test(st)?'stop analysis':'awaiting scrap');matched=true;
+   }else if((m=st.match(/^(foreign\s+object|pad\s+damag(?:e)?d|damaged|solder\s+bridge|solder\s+ball|insufficient\s+solder|lifted\s+lead|shift|assembly\s+issue)(?:\s*[:：]\s*(.*)|\s+(.*))?$/i))){
+    var visKey=m[1].toLowerCase().replace(/\s+/g,' ');
+    if(visKey==='pad damagd')visKey='pad damaged';
+    choose(visKey);
+    var visRest=(m[2]||m[3]||'').trim();
+    if(visRest)setPartTarget(visRest);
+    matched=true;
    }
    if(!matched){sel.value='custom';sel.dispatchEvent(new Event('change',{bubbles:true}));row.querySelector('.stepCustom').value=st;}
   });
@@ -1514,15 +1460,12 @@ function validateRecords(){
   filled.forEach(function(r){
    var v=r.querySelector('.stepSelect').value;if(v==='custom'){return;}
    var p=v.split('_'),it=statusGroups[+p[0]]&&statusGroups[+p[0]].items[+p[1]];if(!it)return;
-   if(['replace_part','reassemble_part','assemble_part','handoff_part','assemble_handoff'].indexOf(it.result)>=0){
+   var usesParts=it.result==='visual_part'||it.result==='part_action'||(it.result==='retest_ict'&&r.querySelector('.resultToggle').dataset.state==='fail');
+   if(usesParts){
     var target=r.querySelector('.reTarget').value;
-    if(!target)issues.push('資料 '+n+'：'+it.label+' 尚未選擇零件');
-    else if(target==='Other'&&!r.querySelector('.partCustom').value.trim())issues.push('資料 '+n+'：'+it.label+' 的自訂零件名稱未填');
+    if(target==='Other'&&!r.querySelector('.partCustom').value.trim())issues.push('資料 '+n+'：'+it.label+' 的自訂零件名稱未填');
     else if(target==='Harness'&&!r.querySelector('.harnessVariant').value)issues.push('資料 '+n+'：Harness 尚未選擇型號');
    }
-   if(it.result==='check_test'&&!r.querySelector('.checkPart').value)issues.push('資料 '+n+'：Check 尚未選擇零件');else if(it.result==='check_test'&&r.querySelector('.checkPart').value==='Harness'&&!r.querySelector('.checkHarness').value)issues.push('資料 '+n+'：Check 的 Harness 尚未選擇型號');
-   if(it.result==='resistance_test'&&!r.querySelector('.resistanceName').value.trim())issues.push('資料 '+n+'：Test resistance 尚未填測試項目');
-   if(it.result==='ict_handoff'||it.label==='ICT'){var ictSel=r.querySelector('.ictTarget');if(!ictSel.value)issues.push('資料 '+n+'：'+it.label+' 尚未選擇 Board');else if(ictSel.value==='__custom__'&&!r.querySelector('.ictCustom').value.trim())issues.push('資料 '+n+'：'+it.label+' 選擇自填入後尚未輸入 Board 名稱');}
   });
  });
  return issues;
@@ -1600,10 +1543,11 @@ addRecord();
 </script>
 <footer style="text-align:center;color:#8a929d;font-size:11px;padding:18px 0 8px">
  <div class="versionInfo">
-  <span>GAUR / BISON SN Report Generator · V3 · Created by Alex Sun</span>
+  <span>GAUR / BISON SN Report Generator · V4 · Created by Alex Sun</span>
   <details class="changelog">
    <summary>改版資訊</summary>
    <div class="changelogPanel">
+     <strong>V4</strong><br>客製化 GAUR / BISON Status 選單：新增「外觀檢查」（foreign object、pad damaged、damaged、solder bridge、solder ball、insufficient solder、lifted lead、shift、assembly issue，均支援零件選單＋自填空格）、「檢查/測試」（retested ICT 按鍵切換 PASS / Fail 自動帶出 to RE repair＋零件選單＋空格；retested JTAG / FT 三態下拉切換 PASS / failed / failed on same error；already replaced）與「結論」（need RE to replace、need RE to retest ICT＋零件選單、to RE checkout、stop analysis、awaiting scrap），並同步更新回填解析。<br>
      <strong>V3</strong><br>精簡為純 GAUR / BISON 專用版：完全移除 Salamandra 型號與錯誤碼庫；Status 預設為可直接編輯的「自訂輸入 …」；Error Code 選取後下方常駐開放直接手動編輯；R_JTAG 只顯示 NET NAME，R_FT 只顯示 SUB-BIN；內建 110+ 筆固定 SUB-BIN 依所選 Error Code 精準收斂 OCR；全面移除 RC 代碼。<br>
      <strong>V2</strong><br>R_FT 改為雙層聯動選單並自動展開細項；R_JTAG 顯示精簡為 <code>item + 數字</code>。<br>
      <strong>V1</strong><br>建立 GAUR / BISON 維修報告工具，整合微信／大陸手機相容優化與 V133 防閃退 LCD 去網格白底化 OCR。
