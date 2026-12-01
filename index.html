@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Salamandra / GAUR / BISON SN Report Generator V135</title>
+<title>GAUR / BISON SN Report Generator V3</title>
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#202124;background:#f4f6f8;--ui-scale:1}
 *{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:900px;margin:auto}
@@ -228,8 +228,8 @@ select:focus{outline:2px solid #3985df;outline-offset:1px}
 <body>
 <div class="wrap">
 <div id="appearanceBar"><span class="appearanceLabel">外觀</span><button type="button" id="themeToggle" class="secondary">🌙 深色</button><span class="appearanceLabel">字體</span><button type="button" id="fontDown" class="secondary">A−</button><button type="button" id="fontUp" class="secondary">A＋</button><button type="button" id="fontReset" class="secondary">重設</button></div>
-<div id="wechatBanner" style="display:none;background:#fff7ed;border:1px solid #fb923c;color:#9a3412;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.5"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><strong>⚠️ 偵測到微信內建瀏覽器</strong><br>微信內建瀏覽器可能會清除暫存或限制拍照／OCR。建議點右上角 <strong>⋯</strong> → <strong>「在瀏覽器打開」</strong>（Chrome／Edge／系統瀏覽器）以穩定保存暫存與使用 OCR。</div><button type="button" id="wechatBannerClose" style="background:transparent;color:#9a3412;padding:2px 6px;font-size:16px;min-height:auto">×</button></div></div><h1>SN Report Generator（Salamandra / GAUR / BISON）</h1>
-<p class="hint">維修紀錄產生器：選擇型號（SALAMANDRA / GAUR / BISON）自動切換對應 Error Code 庫；JTAG 顯示 NET NAME，FT 顯示 SUB-BIN。</p>
+<div id="wechatBanner" style="display:none;background:#fff7ed;border:1px solid #fb923c;color:#9a3412;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.5"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><strong>⚠️ 偵測到微信內建瀏覽器</strong><br>微信內建瀏覽器可能會清除暫存或限制拍照／OCR。建議點右上角 <strong>⋯</strong> → <strong>「在瀏覽器打開」</strong>（Chrome／Edge／系統瀏覽器）以穩定保存暫存與使用 OCR。</div><button type="button" id="wechatBannerClose" style="background:transparent;color:#9a3412;padding:2px 6px;font-size:16px;min-height:auto">×</button></div></div><h1>GAUR / BISON SN Report Generator</h1>
+<p class="hint">GAUR / BISON 專用維修紀錄工具：選擇型號、Station（R_JTAG / R_FT）、Error Code 與 Status；R_JTAG 顯示 NET NAME，R_FT 顯示 SUB-BIN。</p>
 <div id="records"></div>
 <div class="actions">
 <button class="secondary" id="add">＋ 新增一筆</button>
@@ -254,54 +254,8 @@ select:focus{outline:2px solid #3985df;outline-offset:1px}
 </div>
 </div>
 
-<datalist id="errorOptions"><option value="自訂輸入"></option>
-<option value="7 : Run_Authenticator_Win.etf Failed 1 0 1"></option>
-<option value="11 : Salamandra_CPLDs_Erase_All.stp Failed 1 0 1"></option>
-<option value="initial_setup_jig_control-jig_power_on-ERROR-JIGControllerException"></option>
-<option value="power_on-burn_os_if_needed_and_boot_os-ERROR-TimeoutError;">Burn OS Timeout</option>
-<option value="194 : SW_U74_Via_U8_U9_Bit1_U12_U13_MUXs_ct.cvf Failed 1 0 1"></option>
-<option value="197 : SW_U78_Via_U8_U9_Bit1_U10_U11_MUXs_ct.cvf Failed 1 0 1"></option>
-<option value="103 : Pwr_Good_OSFP_CTRL_Sense-all_ct.cvf Failed 1 0 1"></option>
-<option value="176 Pwr_Good_AVDD_Sense-all_ct.cvf"></option>
-<option value="63: CMEX_U52_BIOS_Flash_program_8MHz.etf Failed 101"></option>
-<option value="monitoring_with_load-monitoring_vrs_with_load-FAIL-MEASUREMENT;"></option>
-<option value="sbc_storage_usb-passmark-FAIL-MEASUREMENT"></option>
-<option value="power_on-config_static_ip-ERROR-Exception;"></option>
-<option value="stress-run_stress_1-ERROR-Exception;"></option>
-<option value="linkup-ib_link_stress_1-FAIL-MEASUREMENT;"></option>
-<option value="stress-run_stress_1-FAIL-MEASUREMENT;"></option>
-<option value="osfp_load_enable-osfp_load_enable-ERROR-ValueError;"></option>
-<option value="osfp-normalize_osfp_temperatures-FAIL-MEASUREMENT;"></option>
-<option value="power_on_with_fw-verify_asic_fw_state-FAIL-MEASUREMENT;"></option>
-<option value="ic_a2d_group-mvcr_test-ERROR-ValueError;"></option>
-<option value="monitoring_under_stress-read_voltage_and_current_values-FAIL-MEASUREMENT;"></option>
-<option value="power_on-update_pcie_dev-ERROR-ValueError;"></option>
-<option value="physical_security_asics-fmon_vmon_scp_p0-FAIL-MEASUREMENT;"></option>
-<option value="monitoring_under_stress-calculate_planarity_deltas-FAIL-MEASUREMENT;"></option>
-<option value="osfp_load_enable-osfp_load_enable-ERROR-MTCError;"></option>
-<option value="monitoring_vis_without_load-monitoring_without_load-FAIL-MEASUREMENT;"></option>
-<option value="monitoring_comex_cpu-read_voltage_current-FAIL-MEASUREMENT;"></option>
-<option value="180 : Salamandra_interconnect_ic.cvf Failed 1 0 1"></option>
-<option value="linkup-ib_link_stress_1-ERROR-TimeoutError;"></option>
-<option value="osfp-calculate_osfp_power_and_theta-FAIL-MEASUREMENT;"></option>
-<option value="latch_array_bist_asics-verify_asic_fw_state-FAIL-MEASUREMENT;"></option>
-<option value="linkup-ib_link_stress_1-ERROR-Exception;"></option>
-<option value="osfp-attributes-FAIL-MEASUREMENT;"></option>
-<option value="188 : SW_U101_MX25U51294_ID_0x3A_ct.cvf Failed 1 0 1"></option>
-<option value="ic_a2d_group-mvcr_test-FAIL-MEASUREMENT;"></option>
-<option value="lbist_asics-lbist-FAIL-MEASUREMENT;"></option>
-<option value="monitoring_under_stress-summerize_asic_calculations_asics-FAIL-MEASUREMENT;"></option>
-</datalist>
-<datalist id="netNameOptions"><option value="自訂輸入"></option>
-<option value="SW_GP_PL_AVDD_T_PG"></option>
-<option value="SW_GP_OSFP_SWB_CONTROLLER1_PG"></option>
-<option value="PORTS_GP_OSFP_CONTROLLER_PG"></option>
-<option value="NA"></option>
-</datalist>
-<datalist id="subbinOptions"><option value="自訂輸入"></option>
-<option value="NA"></option>
-<option value="pdb1_hsc_1_read_hotswap_temperature-Measuring HOTSWAP TEMPERATURE"></option>
-</datalist>
+<datalist id="netNameOptions"><option value="自訂輸入"></option><option value="NA"></option></datalist>
+<datalist id="subbinOptions"><option value="自訂輸入"></option><option value="NA"></option></datalist>
 <div class="qrModal" id="qrModal" role="dialog" aria-modal="true">
 <div class="qrPanel">
 <h3>掃描 SN 條碼（QR / Data Matrix）</h3>
@@ -327,9 +281,9 @@ select:focus{outline:2px solid #3985df;outline-offset:1px}
 <section class="card record">
 <div class="cardhead"><h2>資料 <span class="num"></span></h2><button class="danger remove" type="button">刪除此筆</button></div>
 <div class="grid">
-<div class="full"><label>型號（SALAMANDRA / GAUR / BISON）</label>
+<div class="full"><label>型號（GAUR / BISON）</label>
 <select class="modelSelect">
-<option value="SALAMANDRA">SALAMANDRA</option>
+<option value="">請選擇型號</option>
 <optgroup label="GAUR">
 <option value="GAUR:SA004350">GAUR:SA004350</option>
 <option value="GAUR:SA004350_1">GAUR:SA004350_1</option>
@@ -357,97 +311,10 @@ select:focus{outline:2px solid #3985df;outline-offset:1px}
 <button type="button" class="scanQrBtn">📷 掃碼</button>
 </div>
 </div>
-<div><label>Station</label><select class="station"><option value="JTAG">JTAG</option><option value="FT">FT</option><option value="LC245">LC245</option></select><input class="stationCustom customField" placeholder="輸入 Station" style="display:none;margin-top:6px"></div>
-<div class="full"><label>Error Code</label><div class="small errorHelp">JTAG 顯示 JTAG/CVF；FT 顯示 FT 測試項目；切換 GAUR／BISON 時自動切換為 GAUR／BISON 錯誤碼庫。</div>
+<div><label>Station</label><select class="station"><option value="R_JTAG">R_JTAG</option><option value="R_FT">R_FT</option><option value="__custom">自訂輸入</option></select><input class="stationCustom customField" placeholder="輸入 Station" style="display:none;margin-top:6px"></div>
+<div class="full"><label>Error Code</label><div class="small errorHelp">R_JTAG 顯示 item 編號；R_FT 先選大類再選細項；選完可在下方直接手動編輯。</div>
 <select class="ftCategorySelect" style="display:none"></select>
-<select class="errorSelect">
-<option value="">請選擇 Error Code</option>
-<option value="__custom">自訂輸入</option>
-<optgroup label="JTAG / CVF">
-<option value="7 : Run_Authenticator_Win.etf Failed 1 0 1">7</option>
-<option value="11 : Salamandra_CPLDs_Erase_All.stp Failed 1 0 1">11</option>
-<option value="26 : Salamandra_ASIC_MP29816_Program_0x62_Rev0100.etf Failed 1 0 1">26</option>
-<option value="63: CMEX_U52_BIOS_Flash_program_8MHz.etf Failed 101">63</option>
-<option value="69 : Pwr_Good_12V_PDB0_PDB1_Sense_ct.cvf Failed 1 0 1">69</option>
-<option value="91 : Salamandra_AMD_TAP3_infrastructure_inf.cvf Failed 1 0 1">91</option>
-<option value="98 : Pwr_Good_1V8_CPLD_Sense-all_ct.cvf Failed 1 0 1">98</option>
-<option value="103 : Pwr_Good_OSFP_CTRL_Sense-all_ct.cvf Failed 1 0 1">103</option>
-<option value="176 : Salamandra_ASIC_TAP1_infrastructure_inf.cvf Failed 1 0 1">176</option>
-<option value="176 Pwr_Good_AVDD_Sense-all_ct.cvf">176</option>
-<option value="182 : Salamandra_pu&amp;pd_pull.cvf Failed 1 0 1">182</option>
-<option value="180 : Salamandra_interconnect_ic.cvf Failed 1 0 1">180</option>
-<option value="188 : SW_U101_MX25U51294_ID_0x3A_ct.cvf Failed 1 0 1">188</option>
-<option value="194 : SW_U74_Via_U8_U9_Bit1_U12_U13_MUXs_ct.cvf Failed 1 0 1">194</option>
-<option value="197 : SW_U78_Via_U8_U9_Bit1_U10_U11_MUXs_ct.cvf Failed 1 0 1">197</option>
-</optgroup>
-<optgroup label="Leakage Monitoring">
-<option value="a2d_leakage_monitoring-monitor_mgmt_leak_AIN0-FAIL-MEASUREMENT;">MGMT Leak AIN0</option>
-<option value="__swb_leakage">SWB Leakage (AIN0–3)</option>
-</optgroup>
-<optgroup label="Chiller">
-<option value="chiller init_monitor_chiller until ready-ERROR-TIMEOUT">Chiller Timeout</option>
-</optgroup>
-<optgroup label="LED">
-<option value="led-led-FAIL-MEASUREMENT">LED Fail</option>
-</optgroup>
-<optgroup label="JIG">
-<option value="initial_setup_jig_control-jig_power_on-ERROR-JIGControllerException">JIG Power On</option>
-</optgroup>
-<optgroup label="Power On">
-<option value="power_on-burn_os_if_needed_and_boot_os-ERROR-TimeoutError;">Burn OS Timeout</option>
-<option value="power_on-burn_os_if_needed_and_boot_os-ERROR-OutOfBandException;">Burn OS OutOfBand</option>
-<option value="power_on-config_static_ip-ERROR-Exception;">Static IP Exception</option>
-</optgroup>
-<optgroup label="Monitoring">
-<option value="__monitoring_load">Monitoring with Load（下方選 VRS / OSFP）</option>
-<option value="monitoring_with_load-monitoring_osfp_with_load-FAIL-MEASUREMENT;">OSFP Monitoring with Load</option>
-<option value="osfp_load_enable-osfp_load_enable-ERROR-Value-Error">OSFP Load Enable Value Error</option>
-<option value="monitoring_under_stress-summerize_asic_calculations_asics-FAIL-MEASUREMENT">ASIC Delta Temp</option>
-</optgroup>
-<optgroup label="Interrupt">
-<option value="interrupts-interrupts_phase-FAIL-MEASUREMENT;">Interrupt Fail</option>
-</optgroup>
-<optgroup label="USB / Storage">
-<option value="sbc_storage_usb-passmark-FAIL-MEASUREMENT">USB PassMark Fail</option>
-</optgroup>
-<optgroup label="Stress / IB Link">
-<option value="stress-run_stress_1-ERROR-Exception;">Stress Run Exception</option>
-<option value="linkup-ib_link_stress_1-FAIL-MEASUREMENT;">IB Link Stress Fail</option>
-<option value="stress-run_stress_1-FAIL-MEASUREMENT;">Stress Run Fail</option>
-<option value="linkup-ib_link_stress_1-ERROR-TimeoutError;">IB Link Stress Timeout</option>
-<option value="linkup-ib_link_stress_1-ERROR-Exception;">IB Link Stress Exception</option>
-</optgroup>
-<optgroup label="OSFP">
-<option value="osfp_load_enable-osfp_load_enable-ERROR-ValueError;">OSFP Load Enable ValueError</option>
-<option value="osfp-normalize_osfp_temperatures-FAIL-MEASUREMENT;">OSFP Normalize Temperature Fail</option>
-<option value="osfp_load_enable-osfp_load_enable-ERROR-MTCError;">OSFP Load Enable MTCError</option>
-<option value="osfp-calculate_osfp_power_and_theta-FAIL-MEASUREMENT;">OSFP Power / Theta Fail</option>
-<option value="osfp-attributes-FAIL-MEASUREMENT;">OSFP Attributes Fail</option>
-</optgroup>
-<optgroup label="Monitoring">
-<option value="monitoring_under_stress-read_voltage_and_current_values-FAIL-MEASUREMENT;">Read Voltage / Current Fail</option>
-<option value="monitoring_with_load-monitoring_vrs_with_load-FAIL-MEASUREMENT;">VRS Monitoring with Load</option>
-<option value="monitoring_under_stress-calculate_planarity_deltas-FAIL-MEASUREMENT;">Calculate Planarity Deltas Fail</option>
-<option value="monitoring_vis_without_load-monitoring_without_load-FAIL-MEASUREMENT;">VIS Monitoring without Load</option>
-<option value="monitoring_comex_cpu-read_voltage_current-FAIL-MEASUREMENT;">COMEX CPU Read Voltage / Current Fail</option>
-<option value="monitoring_under_stress-summerize_asic_calculations_asics-FAIL-MEASUREMENT;">ASIC Delta Temp</option>
-</optgroup>
-<optgroup label="ASIC / BIST">
-<option value="power_on_with_fw-verify_asic_fw_state-FAIL-MEASUREMENT;">Verify ASIC FW State Fail</option>
-<option value="ic_a2d_group-mvcr_test-ERROR-ValueError;">IC A2D MVCR ValueError</option>
-<option value="latch_array_bist_asics-verify_asic_fw_state-FAIL-MEASUREMENT;">Latch Array BIST ASIC FW Verify Fail</option>
-<option value="ic_a2d_group-mvcr_test-FAIL-MEASUREMENT;">IC A2D MVCR Fail</option>
-<option value="lbist_asics-lbist-FAIL-MEASUREMENT;">LBIST ASIC Fail</option>
-</optgroup>
-<optgroup label="Physical Security">
-<option value="physical_security_asics-fmon_vmon_scp_p0-FAIL-MEASUREMENT;">Physical Security ASIC Fail</option>
-</optgroup>
-<optgroup label="Other FT">
-<option value="power_on-update_pcie_dev-ERROR-ValueError;">Update PCIe Device ValueError</option>
-</optgroup>
-</select>
-<select class="errorLoadType" style="display:none;margin-top:7px"><option value="vrs">VRS</option><option value="osfp">OSFP</option></select>
-<select class="errorAin" style="display:none;margin-top:7px"><option value="0">AIN0</option><option value="1">AIN1</option><option value="2">AIN2</option><option value="3">AIN3</option></select>
+<select class="errorSelect"><option value="">請選擇 Error Code</option><option value="__custom">自訂輸入</option></select>
 <textarea class="errorCustom" rows="2" placeholder="選取上方 Error Code 後可直接在此手動編輯，或直接輸入 Error Code" style="min-height:46px;resize:vertical;margin-top:7px;font-size:13px;line-height:1.4"></textarea>
 <div class="errorDetail" aria-live="polite" style="display:none"></div>
 </div>
@@ -1154,7 +1021,6 @@ function updateSubbinDatalistForError(errVal){
  function pushItem(v){if(!v||seen[v])return;seen[v]=1;list.push(v);}
  list.forEach(function(x){seen[x]=1;});
  scoped.forEach(pushItem);
- pushItem('pdb1_hsc_1_read_hotswap_temperature-Measuring HOTSWAP TEMPERATURE');
  if(!scoped.length){
   Object.keys(SUBBIN_BY_ERROR).forEach(function(k){
    SUBBIN_BY_ERROR[k].slice(0,2).forEach(pushItem);
@@ -1212,45 +1078,12 @@ function populateFtSubOptions(card, autoOpen){
   try{if(typeof errorSelect.showPicker==='function')errorSelect.showPicker();}catch(e){}
  }
 }
-function updatePlatformForCard(card){
- var modelSel=card.querySelector('.modelSelect');
- var modelCustom=card.querySelector('.modelCustom');
- var rawModel=modelSel.value==='__custom'?modelCustom.value.trim():modelSel.value;
- var useGb=isGbModel(rawModel);
- var prevPlatform=card.dataset.platform||'salamandra';
- var nextPlatform=useGb?'gaur_bison':'salamandra';
- card.dataset.platform=nextPlatform;
- var stationSel=card.querySelector('.station');
- var oldStation=stationSel.value;
- if(prevPlatform!==nextPlatform||!stationSel.options.length){
-  stationSel.replaceChildren();
-  var opts=useGb?[['R_JTAG','R_JTAG'],['R_FT','R_FT'],['__custom','自訂輸入']]:[['JTAG','JTAG'],['FT','FT'],['LC245','LC245']];
-  opts.forEach(function(pair){var o=document.createElement('option');o.value=pair[0];o.textContent=pair[1];stationSel.appendChild(o);});
-  if(useGb){
-   stationSel.value=(oldStation==='FT'||oldStation==='R_FT')?'R_FT':'R_JTAG';
-  }else{
-   stationSel.value=(oldStation==='R_FT'||oldStation==='FT')?'FT':(oldStation==='LC245'?'LC245':'JTAG');
-  }
-  card.querySelector('.stationCustom').style.display=stationSel.value==='__custom'?'block':'none';
- }
- var help=card.querySelector('.errorHelp');
- if(help){
-  help.textContent=useGb
-   ?'GAUR / BISON 錯誤碼庫：R_JTAG 顯示 item 編號；R_FT 先選大類再選細項。'
-   :'Salamandra 錯誤碼庫：JTAG 顯示 JTAG/CVF；FT 顯示 FT 測試項目；LC245 可自訂。';
- }
- updateErrorOptionsForStation(card);
-}
 function updateErrorOptionsForStation(card){
  var stationSel=card.querySelector('.station');
  var station=stationSel.value;
- var useGb=card.dataset.platform==='gaur_bison';
  var ftCat=card.querySelector('.ftCategorySelect');
  var errorSelect=card.querySelector('.errorSelect');
  var errorWrap=errorSelect.parentElement;
- if(!errorSelect._salaErrorGroups){
-  errorSelect._salaErrorGroups=Array.from(errorSelect.querySelectorAll('optgroup')).map(function(g){return g.cloneNode(true);});
- }
  updateFieldVisibilityForStation(card);
  var prevVal=errorSelect.value;
  errorSelect.replaceChildren();
@@ -1258,39 +1091,23 @@ function updateErrorOptionsForStation(card){
  var cust=document.createElement('option');cust.value='__custom';cust.textContent='自訂輸入';
  errorSelect.appendChild(ph);errorSelect.appendChild(cust);
 
- if(useGb){
-  if(station==='R_JTAG'){
-   if(ftCat){ftCat.style.display='none';ftCat.value='';}
-   errorSelect.style.display='block';
-   errorSelect.appendChild(buildGbJtagOptGroup());
-   errorWrap.style.display='block';errorSelect.disabled=false;
-  }else if(station==='R_FT'){
-   errorWrap.style.display='block';
-   if(ftCat){populateGbFtCategories(card);ftCat.style.display='block';ftCat.value='';}
-   card.querySelector('.errorCustom').value='';
-   populateFtSubOptions(card,false);
-   return;
-  }else{
-   if(ftCat){ftCat.style.display='none';ftCat.value='';}
-   errorSelect.style.display='block';
-   errorSelect.appendChild(buildGbJtagOptGroup());
-   buildGbFtOptGroups().forEach(function(g){errorSelect.appendChild(g);});
-   errorWrap.style.display='block';errorSelect.disabled=false;
-  }
+ if(station==='R_JTAG'){
+  if(ftCat){ftCat.style.display='none';ftCat.value='';}
+  errorSelect.style.display='block';
+  errorSelect.appendChild(buildGbJtagOptGroup());
+  errorWrap.style.display='block';errorSelect.disabled=false;
+ }else if(station==='R_FT'){
+  errorWrap.style.display='block';
+  if(ftCat){populateGbFtCategories(card);ftCat.style.display='block';ftCat.value='';}
+  card.querySelector('.errorCustom').value='';
+  populateFtSubOptions(card,false);
+  return;
  }else{
   if(ftCat){ftCat.style.display='none';ftCat.value='';}
   errorSelect.style.display='block';
-  if(station==='JTAG'||station==='FT'){
-   errorSelect._salaErrorGroups.forEach(function(group){
-    var label=(group.label||'').toLowerCase();
-    if(station==='JTAG'?label==='jtag / cvf':label!=='jtag / cvf')errorSelect.appendChild(group.cloneNode(true));
-   });
-   errorWrap.style.display='block';errorSelect.disabled=false;
-  }else if(station==='LC245'){
-   errorWrap.style.display='block';errorSelect.disabled=false;
-  }else{
-   errorWrap.style.display='none';errorSelect.disabled=true;
-  }
+  errorSelect.appendChild(buildGbJtagOptGroup());
+  buildGbFtOptGroups().forEach(function(g){errorSelect.appendChild(g);});
+  errorWrap.style.display='block';errorSelect.disabled=false;
  }
 
  if(prevVal&&Array.from(errorSelect.options).some(function(o){return o.value===prevVal;})){
@@ -1298,8 +1115,6 @@ function updateErrorOptionsForStation(card){
  }else{
   errorSelect.value='';
   card.querySelector('.errorCustom').value='';
-  card.querySelector('.errorLoadType').style.display='none';
-  card.querySelector('.errorAin').style.display='none';
  }
 }
 
@@ -1319,34 +1134,25 @@ function addRecord(skipInitialStep){
  var modelSelect=card.querySelector('.modelSelect'),modelCustom=card.querySelector('.modelCustom');
  var ftCatSelect=card.querySelector('.ftCategorySelect');
  var station=card.querySelector('.station'),custom=card.querySelector('.stationCustom');
- var errorSelect=card.querySelector('.errorSelect'),errorCustom=card.querySelector('.errorCustom'),errorAin=card.querySelector('.errorAin'),errorLoadType=card.querySelector('.errorLoadType');
+ var errorSelect=card.querySelector('.errorSelect'),errorCustom=card.querySelector('.errorCustom');
  function updateErrorDetail(){
   errorCustom.style.display='block';
-  errorAin.style.display=errorSelect.value==='__swb_leakage'?'block':'none';
-  errorLoadType.style.display=errorSelect.value==='__monitoring_load'?'block':'none';
-  var full='';
-  if(errorSelect.value==='__swb_leakage') full='a2d_leakage_monitoring-monitor_swb_leak_AIN'+errorAin.value+'-FAIL-MEASUREMENT';
-  else if(errorSelect.value==='__monitoring_load') full='monitoring_with_load-monitoring_'+errorLoadType.value+'_with_load-FAIL-MEASUREMENT;';
-  else if(errorSelect.value && errorSelect.value!=='__custom') full=errorSelect.value;
+  var full=(errorSelect.value && errorSelect.value!=='__custom')?errorSelect.value:'';
   if(full){
    errorCustom.value=full;
    updateSubbinDatalistForError(full);
   }
  }
  errorSelect.addEventListener('change',updateErrorDetail);
- errorAin.addEventListener('change',updateErrorDetail);
- errorLoadType.addEventListener('change',updateErrorDetail);
  if(ftCatSelect)ftCatSelect.addEventListener('change',function(){populateFtSubOptions(card,true);});
  modelSelect.addEventListener('change',function(){
   modelCustom.style.display=modelSelect.value==='__custom'?'block':'none';
-  updatePlatformForCard(card);
  });
- modelCustom.addEventListener('input',function(){updatePlatformForCard(card);});
  station.addEventListener('change',function(){
   custom.style.display=station.value==='__custom'?'block':'none';
   updateErrorOptionsForStation(card);
  });
- updatePlatformForCard(card);
+ updateErrorOptionsForStation(card);
  updateErrorDetail();
  card.querySelector('.addStep').onclick=function(){addStep(card);};
  records.appendChild(card);if(!skipInitialStep)addStep(card);renumber();return card;
@@ -1368,15 +1174,13 @@ function makeReport(){
   var c=cards[i];
   var modelSel=c.querySelector('.modelSelect');
   var modelVal=modelSel.value==='__custom'?c.querySelector('.modelCustom').value.trim():modelSel.value;
-  var showModelLine=!!(modelVal&&modelVal!=='SALAMANDRA');
+  var showModelLine=!!modelVal;
   var sn=c.querySelector('.sn').value.trim();
   var stationSel=c.querySelector('.station');
   var station=stationSel.value==='__custom'?c.querySelector('.stationCustom').value.trim():stationSel.value;
   var errorSel=c.querySelector('.errorSelect');
   var error=(c.querySelector('.errorCustom').value||'').replace(/\r?\n/g,' ').trim();
-  if(!error&&errorSel.value&&errorSel.value!=='__custom'){
-   error=errorSel.value==='__swb_leakage'?'a2d_leakage_monitoring-monitor_swb_leak_AIN'+c.querySelector('.errorAin').value+'-FAIL-MEASUREMENT':(errorSel.value==='__monitoring_load'?'monitoring_with_load-monitoring_'+c.querySelector('.errorLoadType').value+'_with_load-FAIL-MEASUREMENT;':errorSel.value.trim());
-  }
+  if(!error&&errorSel.value&&errorSel.value!=='__custom'){error=errorSel.value.trim();}
   var jtagMode=isJtagStation(station),ftMode=isFtStation(station);
   var subbin=jtagMode?'':c.querySelector('.subbinText').value.trim();
   if(!jtagMode && (!subbin || /^(?:N\s*\/?\s*A|NOT\s+AVAILABLE|NONE)$/i.test(subbin.replace(/\s+/g,'')))) subbin='N/A';
@@ -1543,7 +1347,7 @@ document.getElementById('dailyReport').onclick=function(){
 };
 
 document.getElementById('clear').onclick=function(){
- try{localStorage.removeItem('salamandra-v88-draft');}catch(e){}
+ try{localStorage.removeItem('gaur-bison-v3-draft');}catch(e){}
  if(window.__idbDraftDel)window.__idbDraftDel();
  var out=document.getElementById('output');
  out.value='';
@@ -1589,19 +1393,16 @@ function parseOutputInner(){
     if(key==='SUBBIN' && /^(?:N\s*\/?\s*A|NOT\s+AVAILABLE|NONE)$/i.test(val.replace(/\s+/g,''))) val='N/A';
     if(key==='SN') c.querySelector('.sn').value=val;
     else if(key==='STATION'){
-     var sel=c.querySelector('.station'),useGb=c.dataset.platform==='gaur_bison';
-     var stationMap=useGb
-      ?{'JTAG':'R_JTAG','FT':'R_FT','R_JTAG':'R_JTAG','R_FT':'R_FT'}
-      :{'R_JTAG':'JTAG','R_FT':'FT','JTAG':'JTAG','FT':'FT','B30M':'LC245','B30':'LC245','LC245':'LC245'};
+     var sel=c.querySelector('.station');
+     var stationMap={'JTAG':'R_JTAG','FT':'R_FT','R_JTAG':'R_JTAG','R_FT':'R_FT'};
      var mapped=stationMap[val.toUpperCase()]||val;
      if(Array.from(sel.options).some(function(o){return o.value===mapped;})) sel.value=mapped;
-     else if(Array.from(sel.options).some(function(o){return o.value==='__custom';})){sel.value='__custom';c.querySelector('.stationCustom').style.display='block';c.querySelector('.stationCustom').value=val;}
-     else sel.value=sel.options[0].value;
+     else{sel.value='__custom';c.querySelector('.stationCustom').style.display='block';c.querySelector('.stationCustom').value=val;}
      sel.dispatchEvent(new Event('change'));
     }else if(key==='ERRORCODE'){
      var es=c.querySelector('.errorSelect'),ftCat=c.querySelector('.ftCategorySelect');
-     var curStation=c.querySelector('.station').value,useGbErr=c.dataset.platform==='gaur_bison';
-     if(useGbErr&&curStation==='R_FT'&&ftCat){
+     var curStation=c.querySelector('.station').value;
+     if(curStation==='R_FT'&&ftCat){
       var foundGrp=null,foundVal='';
       GB_FT_GROUPS.forEach(function(g){
        if(foundGrp)return;
@@ -1613,16 +1414,12 @@ function parseOutputInner(){
        es.value=foundVal;es.dispatchEvent(new Event('change'));
       }else{
        ftCat.value='__custom';populateFtSubOptions(c,false);
-       c.querySelector('.errorCustom').style.display='block';c.querySelector('.errorCustom').value=val;
       }
+      c.querySelector('.errorCustom').value=val;
      }else{
       var match=Array.from(es.options).find(function(o){return o.value===val || o.value.replace(/\s+/g,' ')===val.replace(/\s+/g,' ');});
       if(match) es.value=match.value;
-      else if(!useGbErr&&(val==='monitoring_with_load-monitoring_vrs_with_load-FAIL-MEASUREMENT;' || val==='monitoring_with_load-monitoring_osfp_with_load-FAIL-MEASUREMENT;')){
-       es.value='__monitoring_load';c.querySelector('.errorLoadType').value=val.indexOf('_osfp_')>=0?'osfp':'vrs';
-      }else if(!useGbErr&&/^a2d_leakage_monitoring-monitor_swb_leak_AIN([0-3])-FAIL-MEASUREMENT;?$/i.test(val)){
-       es.value='__swb_leakage';c.querySelector('.errorAin').value=val.match(/AIN([0-3])/i)[1];
-      }else {es.value='__custom';}
+      else es.value='__custom';
       es.dispatchEvent(new Event('change'));
       c.querySelector('.errorCustom').value=val;
      }
@@ -1703,9 +1500,9 @@ function validateRecords(){
   var modelSel=c.querySelector('.modelSelect'),modelVal=modelSel.value==='__custom'?c.querySelector('.modelCustom').value.trim():modelSel.value;
   var sn=c.querySelector('.sn').value.trim(),station=c.querySelector('.station').value,errorSel=c.querySelector('.errorSelect'),error=(c.querySelector('.errorCustom').value||'').replace(/\r?\n/g,' ').trim()||(errorSel.value&&errorSel.value!=='__custom'?errorSel.value:'');
   var rows=c.querySelectorAll('.stepRow');
-  var defaultStation=c.dataset.platform==='gaur_bison'?'R_JTAG':'JTAG';
+  var defaultStation='R_JTAG';
   function rowHasContent(r){var v=r.querySelector('.stepSelect').value;return v==='custom'?!!r.querySelector('.stepCustom').value.trim():!!v;}
-  var hasAny=!!((modelVal&&modelVal!=='SALAMANDRA')||sn||c.querySelector('.stationCustom').value.trim()||station!==defaultStation||error||c.querySelector('.netNameText').value.trim()||c.querySelector('.subbinText').value.trim()||Array.from(rows).some(rowHasContent));
+  var hasAny=!!(modelVal||sn||c.querySelector('.stationCustom').value.trim()||station!==defaultStation||error||c.querySelector('.netNameText').value.trim()||c.querySelector('.subbinText').value.trim()||Array.from(rows).some(rowHasContent));
   if(!hasAny)return;
   var n=i+1;
   if(!modelVal)issues.push('資料 '+n+'：缺少型號');
@@ -1730,13 +1527,13 @@ function validateRecords(){
  });
  return issues;
 }
-var DRAFT_KEY='salamandra-v88-draft';
+var DRAFT_KEY='gaur-bison-v3-draft';
 var draftTimer=null,restoringDraft=false,cachedIdbDraft='';
 (function initIdbDraft(){
  if(!window.indexedDB)return;
  function openDb(cb){
   try{
-   var req=indexedDB.open('bp-report-draft-db',1);
+   var req=indexedDB.open('gaur-bison-draft-db',1);
    req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains('kv'))req.result.createObjectStore('kv');};
    req.onsuccess=function(){cb(req.result);};
   }catch(e){}
@@ -1803,54 +1600,13 @@ addRecord();
 </script>
 <footer style="text-align:center;color:#8a929d;font-size:11px;padding:18px 0 8px">
  <div class="versionInfo">
-  <span>Salamandra / GAUR / BISON SN Report Generator · V135 · Created by Alex Sun</span>
+  <span>GAUR / BISON SN Report Generator · V3 · Created by Alex Sun</span>
   <details class="changelog">
    <summary>改版資訊</summary>
    <div class="changelogPanel">
-     <strong>V135</strong><br>Status 步驟預設改為「自訂輸入 …」並直接顯示下方文字輸入框，不需先點下拉選單就能直接編輯（仍可隨時改選預設維修動作）；Error Code 下方輸入框改為常駐可編輯，選取任一 Error Code 後會自動帶入並開放直接手動修改。<br>
-     <strong>V134</strong><br>整合 SALAMANDRA／GAUR／BISON 至同一頁面：最上方新增型號選單，選擇 GAUR（7 款）或 BISON（6 款）時自動切換為 GAUR／BISON Error Code 庫（R_JTAG 精簡顯示 item＋數字；R_FT 採雙層聯動選單並自動展開細項），輸出與一日報告支援 <code>(n)GAUR:SA004350</code> 格式與完整回填；JTAG 只顯示 NET NAME，FT 只顯示 SUB-BIN；內建 110+ 筆固定 SUB-BIN 依所選 Error Code 精準收斂 OCR 結果；全面移除不再使用的 RC 代碼欄位與邏輯；同步加入微信／大陸 Android 手機相容優化（原生 <code>&lt;label&gt;</code> 觸發選檔、<code>IndexedDB</code>＋<code>visibilitychange</code>／<code>pagehide</code> 雙重暫存、微信提示）。<br>
-     <strong>V133</strong><br>修正框選畫面在拍到黑色螢幕邊框／桌面時被誤判成深色螢幕而整張反黑（黑底白字）的問題：全圖預覽改依畫面中央 60% 判斷明暗，正常保持白底黑字；並於增強工具列新增「🔄 反白」手動切換鈕，可一鍵切換白底黑字／黑底白字。<br>
-     <strong>V132</strong><br>針對翻拍螢幕的 LCD 像素網格與底線漏字再優化：自動偵測螢幕格紋並在原解析度先做「去網格平滑＋背景白化」，再高品質放大，大幅提升 T／I／L 與底線（_）辨識率；NET NAME 空白自動還原為底線，多組投票優先保留底線版本；自動清除舊版殘留於本機清單的中文字（如「王」），排除目前輸入框自我干擾，並新增清單項目單筆刪除按鈕（×）。<br>
-     <strong>V131</strong><br>修復手機 OCR 容易閃退／重載（crash）問題：辨識前先釋放原始高畫素照片、ObjectURL 與預覽畫布；限定手機裁切像素上限並保留正確長寬比；修正多筆資料重複 ID 導致狀態列與選檔失效；Tesseract 與 PaddleOCR 互斥載入且手機端辨識後自動釋放 WASM／ONNX 記憶體，PaddleOCR 在手機改用單執行緒 WASM 穩定模式並自動關閉框選視窗。<br>優化 OCR 文字辨識準確度：改用純像素影像增強（修復 iOS Safari 不支援 ctx.filter 問題）、自動偵測深色螢幕白字反白、局部自適應二值化抗反光、裁切自動加留白邊距（quiet zone）、依長寬比自動切換單行／多行辨識、自動去除誤框的 NET NAME／SUB-BIN 前綴；框選框支援四角微調與拖移，結果彈窗新增裁切預覽圖與一鍵「重新框選」。<br>
-     <strong>V130</strong><br>OCR 限定英文／數字／常用符號，避免中文「王」等字混入 T1；框選區域先以高品質插值放大 2～3 倍，再送入 Tesseract／PaddleOCR；保留原始裁切解析度及影像增強模式。<br>
-     <strong>V129</strong><br>修正 PaddleOCR 找不到 selectedCropCanvas 的錯誤；新增依照框選座標從原始照片裁切的函式，並將目前選取的影像增強模式套用到送入兩種本機 OCR 的裁切圖。<br>
-     <strong>V128</strong><br>新增本機影像增強模式：原圖、灰階增強、高對比、二值化；PaddleOCR 與 Tesseract 均使用所選模式，裁切仍取原始解析度，並改善選取預覽顯示。<br>
-     <strong>V126</strong><br>移除所有外部 OCR 網站與 Google Cloud 上傳入口；新增 PaddleOCR.js（PP-OCRv6）瀏覽器本機辨識，與 Tesseract.js 並列測試。圖片只在瀏覽器本機處理；首次需下載程式與模型。<br>
-     <strong>V124</strong><br>新增 Google Cloud Vision OCR：框選後直接送至自訂安全代理端點辨識，回傳文字並比對 NET NAME / SUB-BIN 清單；保留本機 OCR 備用。需要先部署 Cloudflare Worker 並設定端點。<br>
-     <strong>V121</strong><br>修正 OCR 辨識結果沒有空格：清單比對改為忽略空格；辨識多一組「無白名單」參數保留空格；依已知 SUB-BIN 單字（如 Measuring、HOTSWAP、TEMPERATURE）自動補回黏在一起的空格；同一結果多組投票時優先採用有空格的版本。<br>
-     <strong>V120</strong><br>OCR 新增「從相簿選照片」：按 📷 OCR 會先選「相機拍照」或「相簿導入」（建議用系統相機拍好再導入，畫質比網頁拍照清楚）；修正框選畫面在 iPhone 放大狀態下超出螢幕、被切掉的問題。<br>
-     <strong>V119</strong><br>新增「📝 複製（備忘錄防連結）」：複製時在長數字（SN）與檔名的小數點後插入看不見的字元，避免 iPhone 備忘錄自動變成電話／網址連結；一般「複製全部」與輸出框內容不受影響。<br>
-     <strong>V118</strong><br>OCR 針對螢幕翻拍摩爾紋改良：低通濾波＋統一字高＋多組參數投票；辨識結果會對照已知 NET NAME／SUB-BIN 清單（含你輸入過的項目）給出最接近的前 3 名，點選即可填入；框選畫面加入防摩爾紋拍攝提示。<br>
-     <strong>V112</strong><br>強化掃描（給相機較差的手機）：要求更高解析度（最高 1920×1080）、連續對焦；支援的裝置顯示縮放滑桿與點螢幕對焦；畫面加入對準虛線框；每第 3 張額外做「放大＋對比＋銳化」增強辨識；偏暗時提示開閃光燈，久掃不到會顯示操作建議。<br>
-     <strong>V111</strong><br>Data Matrix 辨識加強：新增 ZXing-wasm（zxing-cpp）為首選解碼器；相機與照片會同時試「整張＋中央＋四角放大」辨識；畫面顯示解碼器狀態與已分析張數，方便除錯。<br>
-     <strong>V110</strong><br>支援 Data Matrix 條碼（你的 SN 標籤是這種，jsQR 只能讀 QR）：新增 ZXing 解碼元件，QR 與 Data Matrix 皆可辨識；SN 若帶「SN:」前綴會自動去除。<br>
-     <strong>V109</strong><br>新增「📸 拍照辨識」：直接開啟手機內建相機（含相機的閃光燈）拍 QR 後自動辨識，不需要網頁相機權限；內嵌頁面無法開相機時改以此為主。<br>
-     <strong>V108</strong><br>QR 解碼元件改為動態載入並加入備援來源（cdnjs → jsDelivr），開啟掃描時會自動重試，失敗時顯示具體原因。<br>
-     <strong>V107</strong><br>新增 SN 旁「📷 掃 QR」：相機掃描 QR Code（支援閃光燈開關，裝置支援才會顯示）、也可選照片辨識；掃到後自動填入 SN。<br>
-     <strong>V106</strong><br>修正「從輸出回填欄位」：Error Code 會正確回填；Still Failed 狀態不再變回 Pass；NTF 不再重複新增 Check out；RC35／RC56／RC48 及零件會保留；新增 Assemble、Cable、帶補充資訊的 Reburn JTAG／Retest DFT／ICT 回填。修正 Need RE 帶入已換 Harness 零件時型號遺失，導致「Harness 尚未選擇型號」而無法產生報告（步驟多時較常發生）。<br>
-     <strong>V105</strong><br>修正 Harness 型號選單被「補充位置／編號」欄位蓋住的問題：Replace／Reassemble／Assemble／Need RE 的零件欄位改為自動往下排列，不再重疊。<br>
-     <strong>V104</strong><br>修復 Replace／Reassemble／Assemble 的 Harness 型號選單顯示；Check 欄位改為兩行排列，減少手機版擁擠。<br>
-     <strong>V101</strong><br>修正 iPhone 版 ICT Status／Board／Pass／刪除按鈕欄位重疊，重新設定固定 Grid 欄寬、縮小左右間距並支援窄螢幕。<br>
-     <strong>V99</strong><br>修正 Status 切換時所有條件欄位未清除造成的殘留值與錯誤顯示；保留 Reburn JTAG／Retest DFT 可選補充資訊；修正 ICT 選擇器誤顯示隱藏的 Assemble 按鈕；縮小手機版 ICT 欄位與間距。<br>
-     <strong>V98</strong><br>Reburn JTAG／Retest DFT 新增可選補充欄位並輸出到報告；統一 Replace、Reassemble、Assemble 的 Pass／Still Failed 按鈕位置；Assemble 新增 Pass／Still Failed 按鈕與輸出狀態。<br>
-     <strong>V97</strong><br>修正 ICT 列的 CSS 選擇器，避免將隱藏的 Further debug 按鈕誤顯示成 ICT 結果；重新調整手機版 Status、Board、Pass／Fail 與刪除按鈕寬度。<br>
-     <strong>V96</strong><br>調整 ICT 排版：Board 選單與 Pass／Fail 收在同一行；選擇自填入時輸入欄才顯示於下一行。<br>
-     <strong>V95</strong><br>ICT 與 Need RE do ICT 改為 Board 下拉選單中的「自填入」選項，並更新回填、輸出與必填檢查。<br>
-     <strong>V93</strong><br>選擇 NTF 時若尚未有 Check out，會自動新增第二筆 Status 並選取 Check out，讓 RC35 自動判定。<br>
-     <strong>V90</strong><br>修正 RC48 零件選單輸出；回填時可解析「零件＋補充內容」。<br>
-     <strong>V89</strong><br>產生報告後自動複製完整報告到剪貼簿，並顯示成功／失敗提示。<br>
-     <strong>V88</strong><br>所有下拉選單加明顯箭頭、FT Error Code 分組；新增產生前欄位檢查與本機自動暫存／恢復。<br>
-     <strong>V87</strong><br>修正 CVF Error Code 分類：180、188 移至 JTAG / CVF 選單。<br>
-     <strong>V86</strong><br>依 Error Code TOP 32 統計新增 FT Error Code。<br>
-     <strong>V85</strong><br>修正切換維修動作後 Harness 型號選單／補充欄位未重新顯示。<br>
-     <strong>V84</strong><br>所有維修類型選擇 Cable 時只顯示一個編號輸入欄。<br>
-     <strong>V83</strong><br>修正 Harness 選擇 3 harness 時的輸出格式；NTF 與 Check out 並存時自動選擇 RC35。<br>
-     <strong>V81</strong><br>零件選單與補充欄位改為同一行排列；Harness 改為主選單＋型號選單。<br>
-     <strong>V77</strong><br>只有 Need RE to change 的 reburn JTAG 勾選項會控制是否輸出。<br>
-     <strong>V76</strong><br>新增可展開／收合的改版資訊。<br>
-     <strong>V75</strong><br>Need RE 更換零件時，可勾選是否同時 reburn JTAG。<br>
-     <strong>V74</strong><br>Need RE 更換零件與 reburn JTAG 合併輸出；新增 OSFP monitoring with load Error Code。<br>
-     <strong>V73</strong><br>新增深色／淺色切換與字體大小調整。
+     <strong>V3</strong><br>精簡為純 GAUR / BISON 專用版：完全移除 Salamandra 型號與錯誤碼庫；Status 預設為可直接編輯的「自訂輸入 …」；Error Code 選取後下方常駐開放直接手動編輯；R_JTAG 只顯示 NET NAME，R_FT 只顯示 SUB-BIN；內建 110+ 筆固定 SUB-BIN 依所選 Error Code 精準收斂 OCR；全面移除 RC 代碼。<br>
+     <strong>V2</strong><br>R_FT 改為雙層聯動選單並自動展開細項；R_JTAG 顯示精簡為 <code>item + 數字</code>。<br>
+     <strong>V1</strong><br>建立 GAUR / BISON 維修報告工具，整合微信／大陸手機相容優化與 V133 防閃退 LCD 去網格白底化 OCR。
    </div>
   </details>
  </div>
@@ -1858,15 +1614,15 @@ addRecord();
 <script>
 (function(){
  const root=document.documentElement;
- let theme=localStorage.getItem('salamandra-theme')||'light';
- let scale=parseFloat(localStorage.getItem('salamandra-font-scale')||'1');
+ let theme=localStorage.getItem('gaur-bison-theme')||'light';
+ let scale=parseFloat(localStorage.getItem('gaur-bison-font-scale')||'1');
  function apply(){root.classList.toggle('dark',theme==='dark');root.style.setProperty('--ui-scale',String(scale));
   const b=document.getElementById('themeToggle');if(b)b.textContent=theme==='dark'?'☀️ 淺色':'🌙 深色';}
  document.addEventListener('DOMContentLoaded',function(){
-  document.getElementById('themeToggle').addEventListener('click',function(){theme=theme==='dark'?'light':'dark';localStorage.setItem('salamandra-theme',theme);apply();});
-  document.getElementById('fontDown').addEventListener('click',function(){scale=Math.max(.85,Math.round((scale-.1)*100)/100);localStorage.setItem('salamandra-font-scale',scale);apply();});
-  document.getElementById('fontUp').addEventListener('click',function(){scale=Math.min(1.5,Math.round((scale+.1)*100)/100);localStorage.setItem('salamandra-font-scale',scale);apply();});
-  document.getElementById('fontReset').addEventListener('click',function(){scale=1;localStorage.setItem('salamandra-font-scale',scale);apply();});
+  document.getElementById('themeToggle').addEventListener('click',function(){theme=theme==='dark'?'light':'dark';localStorage.setItem('gaur-bison-theme',theme);apply();});
+  document.getElementById('fontDown').addEventListener('click',function(){scale=Math.max(.85,Math.round((scale-.1)*100)/100);localStorage.setItem('gaur-bison-font-scale',scale);apply();});
+  document.getElementById('fontUp').addEventListener('click',function(){scale=Math.min(1.5,Math.round((scale+.1)*100)/100);localStorage.setItem('gaur-bison-font-scale',scale);apply();});
+  document.getElementById('fontReset').addEventListener('click',function(){scale=1;localStorage.setItem('gaur-bison-font-scale',scale);apply();});
   apply();
  });
  apply();
@@ -2679,10 +2435,10 @@ addRecord();
  function purgePollutedKnown(){
   ['netNameText','subbinText'].forEach(function(f){
    try{
-    var raw=localStorage.getItem('salamandra-known-'+f);if(!raw)return;
+    var raw=localStorage.getItem('gaur-bison-known-'+f);if(!raw)return;
     var arr=JSON.parse(raw);if(!Array.isArray(arr))return;
     var clean=arr.map(function(x){return String(x||'').trim().replace(/\s+/g,' ');}).filter(function(x){return x&&!SKIP_KNOWN.test(x)&&isCleanAscii(x);});
-    if(clean.length!==arr.length)localStorage.setItem('salamandra-known-'+f,JSON.stringify(clean.slice(-300)));
+    if(clean.length!==arr.length)localStorage.setItem('gaur-bison-known-'+f,JSON.stringify(clean.slice(-300)));
    }catch(e){}
   });
  }
@@ -2712,9 +2468,9 @@ addRecord();
  }
  function removeKnownItem(field,value){
   try{
-   var cur=JSON.parse(localStorage.getItem('salamandra-known-'+field)||'[]');
+   var cur=JSON.parse(localStorage.getItem('gaur-bison-known-'+field)||'[]');
    var next=cur.filter(function(x){return String(x||'').trim().toUpperCase()!==String(value||'').trim().toUpperCase();});
-   localStorage.setItem('salamandra-known-'+field,JSON.stringify(next));
+   localStorage.setItem('gaur-bison-known-'+field,JSON.stringify(next));
   }catch(e){}
  }
  function knownFor(field){
@@ -2726,15 +2482,15 @@ addRecord();
    allBuiltinSubbins().forEach(add);
   }
   if(dl)Array.prototype.forEach.call(dl.options,function(o){add(o.value);});
-  try{JSON.parse(localStorage.getItem('salamandra-known-'+field)||'[]').forEach(add);}catch(e){}
+  try{JSON.parse(localStorage.getItem('gaur-bison-known-'+field)||'[]').forEach(add);}catch(e){}
   document.querySelectorAll('.'+field).forEach(function(i){if(i!==target)add(i.value);});
   return out;
  }
  function rememberKnown(){
   ['netNameText','subbinText'].forEach(function(f){try{
-   var cur=JSON.parse(localStorage.getItem('salamandra-known-'+f)||'[]').filter(isCleanAscii);
+   var cur=JSON.parse(localStorage.getItem('gaur-bison-known-'+f)||'[]').filter(isCleanAscii);
    document.querySelectorAll('.'+f).forEach(function(i){var v=i.value.trim().replace(/\s+/g,' ');if(v&&!SKIP_KNOWN.test(v)&&isCleanAscii(v)&&cur.indexOf(v)<0)cur.push(v);});
-   localStorage.setItem('salamandra-known-'+f,JSON.stringify(cur.slice(-300)));
+   localStorage.setItem('gaur-bison-known-'+f,JSON.stringify(cur.slice(-300)));
   }catch(e){}});
  }
  var genBtn=document.getElementById('generate');if(genBtn)genBtn.addEventListener('click',rememberKnown);
